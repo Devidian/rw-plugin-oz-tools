@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.31.0] - 2026-11-28 | Structured event reporting
+
+- Add optional structured event reporting, explicit Manager live event negotiation, and OZ Events participation in player erasure.
+- Provide producer-owned, default-on event logging switches through the shared admin settings.
+- Add a paged overlay tab bar and wait for GameConnector authentication before negotiating capabilities.
+
 ## [0.30.0] - 2026-11-27 | Reliable reload and shared registrations
 
 - Cached SQLite stores flush during shutdown. Scoped menu and settings registration, update UI dispatch and permission template copying are available in Tools.

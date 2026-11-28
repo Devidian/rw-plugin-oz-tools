@@ -11,6 +11,7 @@ Reusable overlays, player settings and privacy UI. Shared settings and UI contra
 
 - [`PlayerPluginSettingsOverlay`](../../src/de/omegazirkel/risingworld/tools/ui/PlayerPluginSettingsOverlay.java)
 - [`PlayerPluginSettings`](../../src/de/omegazirkel/risingworld/tools/ui/PlayerPluginSettings.java)
+- [`BasePluginOverlayWithPagedTabs`](../../src/de/omegazirkel/risingworld/tools/ui/BasePluginOverlayWithPagedTabs.java) displays runtime-discovered tabs in pages above an overlay's body.
 - [`ToolsPrivacyOverlay`](../../src/de/omegazirkel/risingworld/tools/ui/ToolsPrivacyOverlay.java)
 - [`ExternalDataConsent`](../../src/de/omegazirkel/risingworld/tools/ExternalDataConsent.java)
 - [`JsonSettingsFile`](../../src/de/omegazirkel/risingworld/tools/settings/JsonSettingsFile.java)

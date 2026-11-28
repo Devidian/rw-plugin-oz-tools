@@ -9,8 +9,11 @@ import net.risingworld.api.World;
 import net.risingworld.api.objects.Player;
 import net.risingworld.api.ui.MessageBoxButtons;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +26,8 @@ public final class PlayerErasureService implements AutoCloseable {
     private static final List<String> REQUIRED_STEPS = List.of("admin-utils", "land-claim", "mail", "marketplace",
             "stargate", "factions", "service-npc", "gps", "shop", "rewards", "bosses", "wallet", "discord-local",
             "manager", "stargate-relay", "intercom");
+    private static final String EVENTS_STEP = "events";
+    private static final String EVENTS_PLUGIN = "OZ - Events";
     private record RegisteredStep(IntPredicate ready, PlayerErasureCoordinator.Step step) { }
     private static final Map<String, RegisteredStep> steps = new ConcurrentHashMap<>();
     private static volatile PlayerErasureService active;
@@ -80,7 +85,7 @@ public final class PlayerErasureService implements AutoCloseable {
             message(player, "usage");
         } else if (isPending(player.getDbID())) {
             disconnectPendingPlayer(player);
-        } else if (!ready(player.getDbID())) {
+        } else if (!ready(player.getDbID(), requiredSteps())) {
             message(player, "unavailable");
         } else {
             player.showMessageBox(MessageBoxButtons.Yes_No, text("title", player), text("confirm", player), 0,
@@ -94,12 +99,13 @@ public final class PlayerErasureService implements AutoCloseable {
 
     private void confirm(Player player) {
         if (!running || !player.isConnected()) return;
-        if (!ready(player.getDbID())) {
+        List<String> required = requiredSteps();
+        if (!ready(player.getDbID(), required)) {
             message(player, "unavailable");
             return;
         }
         try {
-            coordinator.start(player.getDbID(), REQUIRED_STEPS);
+            coordinator.start(player.getDbID(), required);
         } catch (SQLException ex) {
             OZTools.logger().warn("Could not persist player erasure request: " + ex.getMessage());
             message(player, "unavailable");
@@ -108,10 +114,23 @@ public final class PlayerErasureService implements AutoCloseable {
         disconnectPendingPlayer(player);
     }
 
-    private static boolean ready(int playerDbId) {
+    private List<String> requiredSteps() {
+        if (!steps.containsKey(EVENTS_STEP) && plugin.getPluginByName(EVENTS_PLUGIN) == null) {
+            Path plugins = Path.of(plugin.getPath()).toAbsolutePath().getParent();
+            // A removed provider may still have its journal in the standard plugin directory.
+            if (plugins == null || Files.notExists(plugins.resolve("OZEvents").resolve(World.getName() + ".db"))) {
+                return REQUIRED_STEPS;
+            }
+        }
+        List<String> required = new ArrayList<>(REQUIRED_STEPS);
+        required.addFirst(EVENTS_STEP);
+        return required;
+    }
+
+    private static boolean ready(int playerDbId, List<String> required) {
         String testPlayer = System.getenv("OZTOOLS_ERASURE_TEST_DBID");
         if (!Integer.toString(playerDbId).equals(testPlayer)) return false;
-        List<String> blockers = REQUIRED_STEPS.stream().filter(id -> {
+        List<String> blockers = required.stream().filter(id -> {
             RegisteredStep registration = steps.get(id);
             if (registration == null) return true;
             try {

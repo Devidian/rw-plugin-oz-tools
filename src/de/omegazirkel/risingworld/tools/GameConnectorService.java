@@ -28,6 +28,7 @@ import net.risingworld.api.events.general.HttpRequestEvent;
 
 /** Outbound-only Manager connector. Credentials are kept outside PluginSettings. */
 public final class GameConnectorService implements WebSocketHandler {
+    private static final String LIVE_EVENTS_FEATURE = "ozEvent";
     private final OZTools plugin;
     private final PluginSettings settings;
     private final Path credentialFile;
@@ -38,8 +39,9 @@ public final class GameConnectorService implements WebSocketHandler {
     private final ConcurrentHashMap<String, Set<Runnable>> featureReadyCallbacks = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> erasureRequests = new ConcurrentHashMap<>();
     private final AtomicLong eventSequence = new AtomicLong();
-    private WSClientEndpoint endpoint;
+    private volatile WSClientEndpoint endpoint;
     private volatile String credential;
+    private volatile boolean authenticated;
     private volatile boolean erasureSupported;
 
     public GameConnectorService(OZTools plugin, PluginSettings settings) {
@@ -87,7 +89,8 @@ public final class GameConnectorService implements WebSocketHandler {
         }
     }
 
-    @Override public void onConnected(WSClientEndpoint client) {
+    @Override public synchronized void onConnected(WSClientEndpoint client) {
+        authenticated = false;
         acceptedFeatureEvents.clear();
         eventSequence.set(0);
         JsonObject message = new JsonObject();
@@ -101,6 +104,12 @@ public final class GameConnectorService implements WebSocketHandler {
             message.addProperty("credential", credential);
         }
         client.send(message.toString());
+    }
+
+    @Override public void onDisconnected() {
+        authenticated = false;
+        acceptedFeatureEvents.clear();
+        erasureSupported = false;
     }
 
     @Override public void onTextMessage(String text) {
@@ -126,6 +135,7 @@ public final class GameConnectorService implements WebSocketHandler {
                 return;
             }
             if ("connector.authenticated".equals(type) && settings.webUseWebsockets && endpoint != null) {
+                authenticated = true;
                 OZTools.logger().info("Game connector authenticated; negotiating features");
                 sendFeatures();
                 return;
@@ -134,13 +144,16 @@ public final class GameConnectorService implements WebSocketHandler {
                 erasureRequests.replace(message.get("requestId").getAsString(), true);
                 return;
             }
-            if ("connector.features.accepted".equals(type) && message.has("events")) {
+            if (authenticated && "connector.features.accepted".equals(type) && message.has("events")) {
                 erasureSupported = message.has("playerErasure") && message.get("playerErasure").getAsBoolean();
                 acceptedFeatureEvents.clear();
                 for (JsonElement event : message.getAsJsonArray("events")) {
                     if (!event.isJsonPrimitive()) continue;
                     String eventName = event.getAsString();
                     if (!featureEvents.contains(eventName)) continue;
+                    // Older Manager peers acknowledge unknown features. Require explicit support for audit data.
+                    if (LIVE_EVENTS_FEATURE.equals(eventName)
+                            && (!message.has("ozEventsLive") || !message.get("ozEventsLive").getAsBoolean())) continue;
                     acceptedFeatureEvents.add(eventName);
                     Set<Runnable> callbacks = featureReadyCallbacks.get(eventName);
                     if (callbacks != null) {
@@ -158,6 +171,7 @@ public final class GameConnectorService implements WebSocketHandler {
 
     /** Handles a reset request received over an authenticated Manager connector session. */
     private void resetCredentialAndReconnect() {
+        authenticated = false;
         try {
             Files.deleteIfExists(credentialFile);
             credential = null;
@@ -225,7 +239,7 @@ public final class GameConnectorService implements WebSocketHandler {
     }
 
     /** Sends a bounded payload only after the backend accepted the declared feature. */
-    public boolean publishFeatureEvent(String eventName, JsonElement data) {
+    public synchronized boolean publishFeatureEvent(String eventName, JsonElement data) {
         if (eventName == null || data == null || !featureEvents.contains(eventName)
                 || !acceptedFeatureEvents.contains(eventName) || endpoint == null || !endpoint.isConnected()) {
             return false;
@@ -236,7 +250,11 @@ public final class GameConnectorService implements WebSocketHandler {
         message.addProperty("event", eventName);
         message.addProperty("sequence", eventSequence.incrementAndGet());
         message.add("data", data);
-        return endpoint.send(message.toString());
+        String payload = message.toString();
+        if (LIVE_EVENTS_FEATURE.equals(eventName) && payload.getBytes(StandardCharsets.UTF_8).length > 4096) {
+            return false;
+        }
+        return endpoint.send(payload);
     }
 
     public boolean erasePlayer(String requestId, int dbId, String uid) {
@@ -257,7 +275,7 @@ public final class GameConnectorService implements WebSocketHandler {
     }
 
     private void sendFeatures() {
-        if (!settings.webUseWebsockets || endpoint == null || !endpoint.isConnected()) return;
+        if (!authenticated || !settings.webUseWebsockets || endpoint == null || !endpoint.isConnected()) return;
         JsonObject message = new JsonObject();
         message.addProperty("type", "connector.features");
         message.addProperty("schemaVersion", 1);

@@ -679,6 +679,16 @@ Rules:
 - Use `RUNTIME_TESTING.md` and `scripts/docker-runtime-smoke.sh <PluginFolderName>` for runtime smoke tests when behavior changes need server validation.
 - Keep `README.md` and `HISTORY.md` current and use Conventional Commit titles for commits and PRs.
 
+## Optional event reporting
+
+Producers can expose default-on world switches through `EventLogSettings`. Use one key per event type and call its publication method before constructing the event. The settings editor persists the choice in the producer’s world file.
+
+Use `EventBridge.publish(() -> AuditEvent.create(player, message, code, pluginId, channel))` for structured reporting. Pass a null player for a system occurrence. The bridge captures only the local database ID and character name. A missing or blank channel becomes `default`. Use `EventMessage.localized(catalog, key, arguments)` with the producer's initialized i18n catalog and literal placeholder replacements. Use `EventMessage.literal(text)` for user-authored text.
+
+The optional provider registers an enqueue-only callback and closes its registration on disable. Publication is best effort and a successful handoff does not acknowledge persistence. `DiscordBridge` remains available for independent Discord integrations.
+
+The existing GameConnector accepts `ozEvent` only when the negotiated reply explicitly includes `ozEventsLive: true`. The optional Events erasure step is required for new requests while the provider is installed or its standard world database is present. The shared coordinator journals each request's step list so a temporary disappearance is retried.
+
 ## JSON-only distribution
 
 Settings defaults (`settings.default.json`) and translations (`i18n/*.json`)

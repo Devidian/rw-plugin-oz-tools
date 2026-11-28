@@ -12,6 +12,8 @@ Shared runtime facade, logging, i18n, GameConnector and optional plugin bridges.
 - [`OZTools`](../../src/de/omegazirkel/risingworld/OZTools.java)
 - [`OZToolsRuntime`](../../src/de/omegazirkel/risingworld/OZToolsRuntime.java)
 - [`GameConnectorService`](../../src/de/omegazirkel/risingworld/tools/GameConnectorService.java)
+- [EventBridge](../../src/de/omegazirkel/risingworld/tools/bridge/EventBridge.java) hands structured audit events to the optional OZ Events provider. [DiscordBridge](../../src/de/omegazirkel/risingworld/tools/bridge/DiscordBridge.java) remains independently available.
+- [EventLogSettings](../../src/de/omegazirkel/risingworld/tools/settings/EventLogSettings.java) exposes producer-owned event switches and gates callbacks before event construction. [Regression test](../../src-test/de/omegazirkel/risingworld/tools/EventLogSettingsTest.java)
 - [Optional bridges](../../src/de/omegazirkel/risingworld/tools/bridge/) wrap discovery and calls for Wallet, Mail and Factions; the target plugins own their contracts.
 - [`OZLogger`](../../src/de/omegazirkel/risingworld/tools/OZLogger.java)
 - [`I18n`](../../src/de/omegazirkel/risingworld/tools/I18n.java)

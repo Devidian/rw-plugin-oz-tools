@@ -1,5 +1,8 @@
 # PLANS.md
 
+- [x] Add independent optional event reporting alongside the Discord bridge.
+- [ ] Verify Events lifecycle, erasure and Manager capability negotiation on Development.
+
 - [x] Enforce the player-scoped plugin install and update permission before starting any work.
 
 - [x] Persist pending player erasure steps in SQLite and test continuation after failure and restart.
