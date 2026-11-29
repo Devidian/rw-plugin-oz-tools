@@ -7,6 +7,11 @@
       "directory": "OZTools"
     },
     {
+      "name": "OZ - Events",
+      "repository": "Devidian/rw-plugin-oz-events",
+      "directory": "OZEvents"
+    },
+    {
       "name": "OZ - Factions",
       "repository": "Devidian/rw-plugin-oz-factions",
       "directory": "OZPlayerFactions"

@@ -1,0 +1,1 @@
+- Make OZ Events available in the in-game plugin installer through the public catalogue.
