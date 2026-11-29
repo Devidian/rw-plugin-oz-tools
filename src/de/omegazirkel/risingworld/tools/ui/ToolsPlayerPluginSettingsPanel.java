@@ -33,7 +33,6 @@ public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPane
     protected void redrawContent() {
         flexWrapper.removeAllChilds();
         flexWrapper.addChild(createIconStyleSettings());
-        flexWrapper.addChild(createLanguageSettings());
         OZUIElement quickMenu = defaultSettingsContainer();
         quickMenu.style.height.set(104, Unit.Pixel);
         quickMenu.addChild(defaultSettingsLabel(t().get("tc.tools.setting.quick.menu.scale", uiPlayer)));
@@ -76,14 +75,14 @@ public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPane
             redrawContent();
         }));
         flexWrapper.addChild(shortcuts);
-
+        flexWrapper.addChild(createLanguageSettings());
     }
 
     private OZUIElement createLanguageSettings() {
         OZUIElement container = defaultSettingsContainer();
         boolean custom = ToolsPlayerPreferences.LANGUAGE_SOURCE_CUSTOM
                 .equals(ToolsPlayerPreferences.languageSource(uiPlayer));
-        container.style.height.set(custom ? 142 : 104, Unit.Pixel);
+        container.style.height.set(180, Unit.Pixel);
         container.addChild(defaultSettingsLabel(t().get("tc.tools.setting.language", uiPlayer)));
 
         Dropdown source = new Dropdown(List.of(
@@ -101,7 +100,6 @@ public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPane
         source.style.left.set(10, Unit.Pixel);
         source.style.top.set(52, Unit.Pixel);
         source.style.width.set(92, Unit.Percent);
-        container.addChild(source);
 
         if (custom) {
             UITextField language = new UITextField(ToolsPlayerPreferences.customLanguage(uiPlayer));
@@ -122,6 +120,7 @@ public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPane
             }
             container.addChild(language);
         }
+        container.addChild(source);
         return container;
     }
 

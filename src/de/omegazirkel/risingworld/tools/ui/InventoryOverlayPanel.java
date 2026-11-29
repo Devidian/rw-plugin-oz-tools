@@ -36,6 +36,11 @@ public class InventoryOverlayPanel extends OZUIElement {
     private final AtomicBoolean activated = new AtomicBoolean();
 
     public static void show(Player player) {
+        OZTools.dispatchPluginUiChange(() -> showInventoryPanel(player));
+    }
+
+    private static void showInventoryPanel(Player player) {
+        if (player == null || !player.isConnected()) return;
         removeMenu(player);
         remove(player);
         if (!ToolsPlayerPreferences.showInventoryShortcuts(player)) return;
@@ -44,20 +49,24 @@ public class InventoryOverlayPanel extends OZUIElement {
             return;
         }
         InventoryOverlayPanel panel = new InventoryOverlayPanel(player, buttons, false);
-        player.addUIElement(panel, UITarget.Inventory);
         player.setAttribute(PLAYER_ATTRIBUTE, panel);
+        player.addUIElement(panel, UITarget.Inventory);
     }
 
     public static void showMenu(Player player) {
-        if (player == null) return;
+        OZTools.dispatchPluginUiChange(() -> showShortcutMenu(player));
+    }
+
+    private static void showShortcutMenu(Player player) {
+        if (player == null || !player.isConnected()) return;
         remove(player);
         player.hideInventory();
         removeMenu(player);
         List<MenuItem> buttons = PluginMenuManager.mainMenuItems(player);
         if (buttons.isEmpty()) return;
         InventoryOverlayPanel panel = new InventoryOverlayPanel(player, buttons, true);
-        player.addUIElement(panel, UITarget.Modal);
         player.setAttribute(MENU_ATTRIBUTE, panel);
+        player.addUIElement(panel, UITarget.Modal);
     }
 
     public static void remove(Player player) {
@@ -65,14 +74,18 @@ public class InventoryOverlayPanel extends OZUIElement {
         // The player attribute can point to a panel from the previous plugin
         // class loader. UIElement belongs to the stable game API, so this
         // removes it without casting to our reloaded implementation class.
-        if (player.getAttribute(PLAYER_ATTRIBUTE) instanceof UIElement panel) player.removeUIElement(panel);
-        player.deleteAttribute(PLAYER_ATTRIBUTE);
+        removePanel(player, PLAYER_ATTRIBUTE);
     }
 
     public static void removeMenu(Player player) {
         if (player == null) return;
-        if (player.getAttribute(MENU_ATTRIBUTE) instanceof UIElement panel) player.removeUIElement(panel);
-        player.deleteAttribute(MENU_ATTRIBUTE);
+        removePanel(player, MENU_ATTRIBUTE);
+    }
+
+    private static void removePanel(Player player, String attribute) {
+        Object panel = player.getAttribute(attribute);
+        player.deleteAttribute(attribute);
+        if (panel instanceof UIElement element) player.removeUIElement(element);
     }
 
     public static boolean isVisible(Player player) {
@@ -80,13 +93,17 @@ public class InventoryOverlayPanel extends OZUIElement {
     }
 
     public static void refreshAllVisible() {
+        OZTools.dispatchPluginUiChange(InventoryOverlayPanel::refreshOnServerThread);
+    }
+
+    private static void refreshOnServerThread() {
         Player[] players = Server.getAllPlayers();
         if (players == null) {
             return;
         }
         for (Player player : players) {
             if (isVisible(player)) {
-                show(player);
+                showInventoryPanel(player);
             }
         }
     }
@@ -167,20 +184,19 @@ public class InventoryOverlayPanel extends OZUIElement {
         boolean showLabel = ToolsPlayerPreferences.showInventoryShortcutLabels(player);
         AdvancedButton button = AdvancedButtonFactory.custom(new AdvancedButtonState(
                 AdvancedBaseButton.State.DEFAULT, 0xD7AE5577, 0x141414AA, 0xE8DDC6FF,
-                0xF2C766BB, 0x2A2419DD, "", event -> {
-                    if (modal && player.getAttribute(MENU_ATTRIBUTE) != this) return;
+                0xF2C766BB, 0x2A2419DD, "", event -> OZTools.dispatchPluginUiChange(() -> {
+                    String attribute = modal ? MENU_ATTRIBUTE : PLAYER_ATTRIBUTE;
+                    if (!player.isConnected() || player.getAttribute(attribute) != this) return;
                     if (!activated.compareAndSet(false, true)) return;
+                    removePanel(player, attribute);
                     if (modal) {
-                        player.deleteAttribute(MENU_ATTRIBUTE);
-                        player.removeUIElement(this);
                         player.closeAllActiveUIWindows();
                         OZTools.runAfterModalClose(player, () -> registration.getAction().onCall(player));
                     } else {
-                        remove(player);
                         player.hideInventory();
                         registration.getAction().onCall(player);
                     }
-                }));
+                })));
         button.setPivot(Pivot.UpperLeft);
         button.style.position.set(Position.Relative);
         button.style.width.set((showLabel ? WIDTH_WITH_LABEL : 52) * scale, Unit.Pixel);

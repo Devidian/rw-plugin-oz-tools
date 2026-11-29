@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.31.1] - 2026-11-29 | Player settings and shortcut reloads
+
+- Show the language selector last in the player settings so all options remain visible when expanded.
+- Serialize inventory shortcut panel changes and retire pending UI work when Tools shuts down.
+- List OZ Events in the in-game plugin installer.
+
 ## [0.31.0] - 2026-11-28 | Structured event reporting
 
 - Add optional structured event reporting, explicit Manager live event negotiation, and OZ Events participation in player erasure.

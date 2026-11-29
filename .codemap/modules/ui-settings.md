@@ -9,6 +9,7 @@ Reusable overlays, player settings and privacy UI. Shared settings and UI contra
 
 - [Scoped UI registration tests](../../src-test/de/omegazirkel/risingworld/tools/ui/PluginUiRegistrationTest.java) cover owner replacement, stale menu actions and exact panel generation retirement. The settings overlay removes the retired panel on the server thread.
 
+- [`InventoryOverlayPanel`](../../src/de/omegazirkel/risingworld/tools/ui/InventoryOverlayPanel.java) attaches and replaces shortcut panels on the active Tools server-thread dispatcher.
 - [`PlayerPluginSettingsOverlay`](../../src/de/omegazirkel/risingworld/tools/ui/PlayerPluginSettingsOverlay.java)
 - [`PlayerPluginSettings`](../../src/de/omegazirkel/risingworld/tools/ui/PlayerPluginSettings.java)
 - [`BasePluginOverlayWithPagedTabs`](../../src/de/omegazirkel/risingworld/tools/ui/BasePluginOverlayWithPagedTabs.java) displays runtime-discovered tabs in pages above an overlay's body.

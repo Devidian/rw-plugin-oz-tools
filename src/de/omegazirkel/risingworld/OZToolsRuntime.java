@@ -73,6 +73,7 @@ class OZToolsRuntime extends Plugin {
     private static volatile OZToolsRuntime activeTools;
 
     private void reloadPluginsAfterClosingWindows() {
+        if (activeTools != this) return;
         for (Player player : Server.getAllPlayers()) {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
@@ -81,7 +82,9 @@ class OZToolsRuntime extends Plugin {
                 player.closeAllActiveUIWindows();
             }
         }
-        executeDelayed(0.2f, () -> Server.sendInputCommand("reloadplugins"));
+        executeDelayed(0.2f, () -> {
+            if (activeTools == this) Server.sendInputCommand("reloadplugins");
+        });
     }
 
     static void runAfterModalClose(Player player, Runnable action) {
@@ -97,7 +100,9 @@ class OZToolsRuntime extends Plugin {
     static void dispatchPluginUiChange(Runnable action) {
         OZToolsRuntime tools = activeTools;
         if (tools != null && tools.serverThreadDispatcher != null) {
-            tools.serverThreadDispatcher.dispatch(action);
+            tools.serverThreadDispatcher.dispatch(() -> {
+                if (activeTools == tools) action.run();
+            });
         }
     }
 
@@ -330,6 +335,10 @@ class OZToolsRuntime extends Plugin {
      */
     @Override
     public void onDisable() {
+        activeTools = null;
+        if (serverThreadDispatcher != null) {
+            serverThreadDispatcher.close();
+        }
         for (Player player : Server.getAllPlayers()) {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
@@ -340,9 +349,6 @@ class OZToolsRuntime extends Plugin {
         }
         logger().warn("⚠️ Disabling " + this.getName() + " and shutting down services...");
 
-        if (serverThreadDispatcher != null) {
-            serverThreadDispatcher.close();
-        }
         if (threadDiagnostics != null) {
             threadDiagnostics.close();
             threadDiagnostics = null;
@@ -352,7 +358,6 @@ class OZToolsRuntime extends Plugin {
             pluginUpdateService = null;
             activePluginUpdateService = null;
             pluginUpdateActions = null;
-            activeTools = null;
         }
         if (gameConnectorService != null) {
             if (managerErasureRegistration != null) managerErasureRegistration.close();
@@ -437,6 +442,7 @@ class OZToolsRuntime extends Plugin {
     }
 
     public void onPlayerToggleInventory(PlayerToggleInventoryEvent event) {
+        if (activeTools != this) return;
         Player player = event.getPlayer();
         if (event.isVisible() && event.getStorage() == null) {
             SharedIndicatorManager.hide(player);
