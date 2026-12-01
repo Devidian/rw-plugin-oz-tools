@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.31.2] - 2026-12-01 | Rising World 0.9.4
+
+- Update the bundled Rising World PluginAPI and build configuration to 0.9.4.
+
 ## [0.31.1] - 2026-11-29 | Player settings and shortcut reloads
 
 - Show the language selector last in the player settings so all options remain visible when expanded.
