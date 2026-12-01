@@ -1,0 +1,1 @@
+- Update the provided Rising World Plugin API to 0.9.4 and build against the API shipped with the game.
