@@ -4,7 +4,7 @@ Open **Privacy** in the plugin shortcut menu or run `/ozt privacy`. The overlay 
 
 `DiscordBridge.sendTextMessage(message, channelId, image, topic)` optionally routes plugin events to a Discord thread. It returns `false` and logs a warning if the installed Discord Connect lacks the topic API. The existing overloads retain direct-channel delivery. Install this Tools build before consumers that use the new overload.
 
-**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.3.2 JAR.
+**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4 JAR.
 
 External-data purpose owners may register a decision listener through `ExternalDataConsent.registerDecisionListener`; registration returns a closeable for plugin shutdown. Callbacks run after the versioned decision is stored and can refresh connected external snapshots.
 
