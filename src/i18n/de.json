@@ -46,7 +46,12 @@
       "close": "Menü schließen",
       "settings": "Einstellungen",
       "privacy": "Datenschutz",
-      "privacyAdmin": "Abgelehnte Freigaben"
+      "privacyAdmin": "Abgelehnte Freigaben",
+      "shortcut": {
+        "action": "PH_PLUGIN_NAME · PH_ACTION",
+        "previousTabs": "Vorherige Tabs",
+        "nextTabs": "Nächste Tabs"
+      }
     },
     "msg": {
       "plugin": {

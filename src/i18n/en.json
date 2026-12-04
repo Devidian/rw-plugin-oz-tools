@@ -46,7 +46,12 @@
       "close": "close menu",
       "settings": "Settings",
       "privacy": "Privacy",
-      "privacyAdmin": "Declined approvals"
+      "privacyAdmin": "Declined approvals",
+      "shortcut": {
+        "action": "PH_PLUGIN_NAME · PH_ACTION",
+        "previousTabs": "Previous tabs",
+        "nextTabs": "Next tabs"
+      }
     },
     "msg": {
       "plugin": {

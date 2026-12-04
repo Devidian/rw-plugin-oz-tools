@@ -52,7 +52,7 @@ public class PluginMenuManager {
     public static List<MenuItem> mainMenuItems(Player player) {
         List<MenuItem> menuItemsCopy = visiblePluginMenuItems(player);
         menuItemsCopy
-                .add(MenuItem.iconKey("menu-plugin-config", t().get("tc.menu.settings", player),
+                .add(MenuItem.iconKey(OZTools.name, "menu-plugin-config", t().get("tc.menu.settings", player),
                         (p) -> {
                             p.hideRadialMenu(true);
                             PlayerPluginSettingsOverlay overlay = (PlayerPluginSettingsOverlay) p
@@ -64,9 +64,9 @@ public class PluginMenuManager {
                             p.addUIElement(overlay, UITarget.Modal);
                             p.setAttribute("tools.ui.overlay", overlay);
                         }));
-        menuItemsCopy.add(MenuItem.iconKey("menu-privacy-shield",
+        menuItemsCopy.add(MenuItem.iconKey(OZTools.name, "menu-privacy-shield",
                 t().get("tc.menu.privacy", player), ToolsPrivacyOverlay::show));
-        if (player.isAdmin()) menuItemsCopy.add(MenuItem.iconKey("menu-administration",
+        if (player.isAdmin()) menuItemsCopy.add(MenuItem.iconKey(OZTools.name, "menu-administration",
                 t().get("tc.menu.privacyAdmin", player), DeclinedConsentAdminPanel::show));
         return menuItemsCopy;
     }

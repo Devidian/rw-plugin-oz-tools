@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.31.3] - 2026-12-04 | Localized UI tooltips
+
+- Show German and English tooltips on icon-only inventory and quick-menu shortcuts and on tab-page arrows.
+- Show a localized close tooltip on shared plugin overlays, Info/Status and player settings.
+- Place button tooltips on the interactive surface.
+
 ## [0.31.2] - 2026-12-01 | Rising World 0.9.4
 
 - Update the bundled Rising World PluginAPI and build configuration to 0.9.4.

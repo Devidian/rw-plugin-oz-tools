@@ -1,9 +1,12 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import de.omegazirkel.risingworld.OZTools;
+import de.omegazirkel.risingworld.tools.I18n;
 import de.omegazirkel.risingworld.tools.ToolsPlayerPreferences;
 import net.risingworld.api.Server;
 import net.risingworld.api.assets.TextureAsset;
@@ -164,8 +167,18 @@ public class InventoryOverlayPanel extends OZUIElement {
         container.setBackgroundColor(0, 0, 0, 0);
         if (!modal) container.setPickable(false);
 
-        for (MenuItem button : buttons) {
-            container.addChild(buttonElement(player, button, modal, scale));
+        Map<String, Integer> actionsPerPlugin = new HashMap<>();
+        if (!showLabel) {
+            for (MenuItem item : buttons) {
+                actionsPerPlugin.merge(item.getPluginName(), 1, Integer::sum);
+            }
+        }
+        for (MenuItem item : buttons) {
+            AdvancedButton button = buttonElement(player, item, modal, scale, showLabel);
+            if (!showLabel) {
+                button.setTextTooltip(shortcutTooltip(player, item, actionsPerPlugin.get(item.getPluginName()) > 1));
+            }
+            container.addChild(button);
         }
 
         if (scrollMenu) {
@@ -180,8 +193,18 @@ public class InventoryOverlayPanel extends OZUIElement {
         } else addChild(container);
     }
 
-    private AdvancedButton buttonElement(Player player, MenuItem registration, boolean modal, int scale) {
-        boolean showLabel = ToolsPlayerPreferences.showInventoryShortcutLabels(player);
+    private static String shortcutTooltip(Player player, MenuItem item, boolean multipleActions) {
+        String pluginName = item.getPluginName();
+        String action = item.getLabel();
+        if (!multipleActions || action == null || action.isBlank() || action.equals(pluginName)) {
+            return pluginName;
+        }
+        return I18n.getInstance(OZTools.name).get("tc.menu.shortcut.action", player)
+                .replace("PH_PLUGIN_NAME", pluginName)
+                .replace("PH_ACTION", action);
+    }
+
+    private AdvancedButton buttonElement(Player player, MenuItem registration, boolean modal, int scale, boolean showLabel) {
         AdvancedButton button = AdvancedButtonFactory.custom(new AdvancedButtonState(
                 AdvancedBaseButton.State.DEFAULT, 0xD7AE5577, 0x141414AA, 0xE8DDC6FF,
                 0xF2C766BB, 0x2A2419DD, "", event -> OZTools.dispatchPluginUiChange(() -> {
@@ -226,6 +249,7 @@ public class InventoryOverlayPanel extends OZUIElement {
             iconElement.style.height.set(36 * scale, Unit.Pixel);
             iconElement.style.backgroundImage.set(icon);
             iconElement.style.backgroundImageScaleMode.set(ScaleMode.ScaleToFit);
+            if (!showLabel) iconElement.setPickable(false);
             button.addChild(iconElement);
         }
 

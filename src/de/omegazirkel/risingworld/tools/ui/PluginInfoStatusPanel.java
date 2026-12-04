@@ -135,6 +135,7 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         panel.addChild(title);
 
         AdvancedButton closeButton = AdvancedButtonFactory.defaultButton("X", event -> close());
+        closeButton.setTextTooltip(t().get("tc.btn.close", uiPlayer));
         closeButton.setPivot(Pivot.UpperRight);
         closeButton.style.position.set(Position.Absolute);
         closeButton.style.right.set(10, Unit.Pixel);

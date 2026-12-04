@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.OZTools;
 import de.omegazirkel.risingworld.tools.I18n;
 import net.risingworld.api.callbacks.Callback;
 import net.risingworld.api.objects.Player;
@@ -81,6 +82,7 @@ public abstract class BasePluginOverlay extends OverlayBackPanel {
         panel.addChild(subtitle);
 
         AdvancedButton closeButton = AdvancedButtonFactory.defaultButton("X", event -> close());
+        closeButton.setTextTooltip(I18n.getInstance(OZTools.name).get("tc.btn.close", uiPlayer));
         closeButton.setPivot(Pivot.UpperRight);
         closeButton.style.position.set(Position.Absolute);
         closeButton.style.right.set(0, Unit.Pixel);

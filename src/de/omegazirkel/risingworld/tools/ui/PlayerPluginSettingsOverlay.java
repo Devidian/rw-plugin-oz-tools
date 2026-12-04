@@ -222,7 +222,9 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         closeButton.setBorder(1);
         closeButton.setBorderColor(0x8A6A2DFF);
         closeButton.setHoverBorderColor(0xD7AE55FF);
-        UILabel btnLabel = new UILabel(t().get("tc.btn.close", uiPlayer));
+        String closeText = t().get("tc.btn.close", uiPlayer);
+        closeButton.setTextTooltip(closeText);
+        UILabel btnLabel = new UILabel(closeText);
         btnLabel.setPivot(Pivot.MiddleCenter);
         btnLabel.setPosition(50, 50, true);
         btnLabel.setFontColor(0xF4F0E6FF);

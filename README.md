@@ -363,18 +363,11 @@ Tools registers these shared icon keys by default:
 ## Inventory overlay buttons
 
 Plugins can register compact inventory entrypoints with
-`InventoryOverlayButtons.registerButton(pluginName, label, iconKey, callback)`.
-The shared inventory panel renders larger icons with compact labels, sorted by
-plugin name and label. The current Rising World UI API does not expose a native
-hover-tooltip property for custom UI elements, so labels are rendered inline
-instead of hidden hover-only text.
-
-Players can hide the compact labels from `/ozt config` in the OZTools player
-settings. Icons remain visible and keep the same ordering.
-
-Tools registers its own inventory button and opens the shared Tools Info/Status
-panel from it. The panel refreshes already-open inventories when buttons are
-registered or removed.
+`PluginMenuManager.registerPluginMenu(MenuItem)` or its scoped equivalent.
+The inventory and `/ozt open` share the shortcut panel. Players can hide shortcut
+labels in Tools player settings. The icon tooltip then shows the plugin name
+and includes the registered action label when several actions from the same
+plugin are visible.
 
 ## Shared indicators
 

@@ -109,6 +109,11 @@ public abstract class AdvancedBaseButton extends OZUIElement {
         button.style.backgroundImageScaleMode.set(ScaleMode.ScaleToFit);
     }
 
+    @Override
+    public void setTextTooltip(String text) {
+        button.setTextTooltip(text);
+    }
+
     /**
      * Keeps consumer-provided labels, icons, and overlays inside the clickable
      * surface instead of above it in the layout container.
