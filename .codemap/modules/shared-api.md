@@ -3,7 +3,7 @@
 
 ## Responsibility
 
-Shared runtime facade, logging, i18n, GameConnector and optional plugin bridges. Sibling plugins consume this API. GameConnector registration and publication are exposed through OZTools. Verify event producers, backend consumers and consent before changing contracts.
+Shared runtime facade, logging, i18n, GameConnector and optional plugin bridges. Sibling plugins consume this API. OZTools exposes GameConnector event publication and closeable request handler registration. Authenticated requests dispatch to the game thread. The item, NPC and clothing export includes exact build, payload version and a category fingerprint. Verify event producers, backend consumers and consent before changing contracts.
 
 ## Source and tests
 
@@ -12,6 +12,7 @@ Shared runtime facade, logging, i18n, GameConnector and optional plugin bridges.
 - [`OZTools`](../../src/de/omegazirkel/risingworld/OZTools.java)
 - [`OZToolsRuntime`](../../src/de/omegazirkel/risingworld/OZToolsRuntime.java)
 - [`GameConnectorService`](../../src/de/omegazirkel/risingworld/tools/GameConnectorService.java)
+- [GameConnector request dispatch](../../src/de/omegazirkel/risingworld/tools/GameConnectorRequests.java) and [native definition export](../../src/de/omegazirkel/risingworld/tools/GameDefinitionExport.java)
 - [EventBridge](../../src/de/omegazirkel/risingworld/tools/bridge/EventBridge.java) hands structured audit events to the optional OZ Events provider. [DiscordBridge](../../src/de/omegazirkel/risingworld/tools/bridge/DiscordBridge.java) remains independently available.
 - [EventLogSettings](../../src/de/omegazirkel/risingworld/tools/settings/EventLogSettings.java) exposes producer-owned event switches and gates callbacks before event construction. [Regression test](../../src-test/de/omegazirkel/risingworld/tools/EventLogSettingsTest.java)
 - [Optional bridges](../../src/de/omegazirkel/risingworld/tools/bridge/) wrap discovery and calls for Wallet, Mail and Factions; the target plugins own their contracts.

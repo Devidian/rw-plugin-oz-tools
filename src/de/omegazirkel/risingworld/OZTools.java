@@ -3,6 +3,8 @@ package de.omegazirkel.risingworld;
 import java.nio.file.Path;
 import java.util.List;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.function.Function;
 
 import de.omegazirkel.risingworld.tools.FileChangeListener;
 import de.omegazirkel.risingworld.tools.OZLogger;
@@ -61,6 +63,10 @@ public final class OZTools extends OZToolsRuntime implements Listener, FileChang
     }
     public static AutoCloseable registerGameConnectorFeature(String eventName, Runnable onReady) {
         return OZToolsRuntime.registerGameConnectorFeature(eventName, onReady);
+    }
+    /** Registers a Manager feature whose authenticated requests run on the game server thread. */
+    public static AutoCloseable registerGameConnectorRequest(String feature, Function<JsonObject, JsonObject> handler) {
+        return OZToolsRuntime.registerGameConnectorRequest(feature, handler);
     }
     public static boolean publishGameConnectorEvent(String eventName, JsonElement data) {
         return OZToolsRuntime.publishGameConnectorEvent(eventName, data);

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [0.32.0] - 2026-12-05 | Manager definition catalogs
+
+- Register authenticated, versioned Manager requests and dispatch them on the game server thread.
+- Export native item, NPC and clothing catalogs with localized names and a fingerprint for each category.
+
 ## [0.31.3] - 2026-12-04 | Localized UI tooltips
 
 - Show German and English tooltips on icon-only inventory and quick-menu shortcuts and on tab-page arrows.

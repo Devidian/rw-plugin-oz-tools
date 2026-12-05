@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
@@ -39,14 +40,22 @@ public final class GameConnectorService implements WebSocketHandler {
     private final ConcurrentHashMap<String, Set<Runnable>> featureReadyCallbacks = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> erasureRequests = new ConcurrentHashMap<>();
     private final AtomicLong eventSequence = new AtomicLong();
+    private final AtomicLong connectionEpoch = new AtomicLong();
+    private final GameConnectorRequests requests;
     private volatile WSClientEndpoint endpoint;
     private volatile String credential;
     private volatile boolean authenticated;
     private volatile boolean erasureSupported;
 
     public GameConnectorService(OZTools plugin, PluginSettings settings) {
+        this(plugin, settings, new ServerThreadDispatcher(plugin));
+    }
+
+    public GameConnectorService(OZTools plugin, PluginSettings settings, ServerThreadDispatcher dispatcher) {
         this.plugin = plugin;
         this.settings = settings;
+        this.requests = new GameConnectorRequests(dispatcher);
+        registerRequest(GameDefinitionExport.FEATURE, new GameDefinitionExport()::handle);
         this.credentialFile = Path.of(plugin.getPath()).resolve("web.connector.credential");
         this.credentialKeyFile = credentialFile.resolveSibling("web.connector.key");
         this.credentialEncryptionKey = encryptionKey(credentialKeyFile, credentialFile);
@@ -91,6 +100,7 @@ public final class GameConnectorService implements WebSocketHandler {
 
     @Override public synchronized void onConnected(WSClientEndpoint client) {
         authenticated = false;
+        connectionEpoch.incrementAndGet();
         acceptedFeatureEvents.clear();
         eventSequence.set(0);
         JsonObject message = new JsonObject();
@@ -106,16 +116,24 @@ public final class GameConnectorService implements WebSocketHandler {
         client.send(message.toString());
     }
 
-    @Override public void onDisconnected() {
+    @Override public synchronized void onDisconnected() {
         authenticated = false;
+        connectionEpoch.incrementAndGet();
         acceptedFeatureEvents.clear();
         erasureSupported = false;
     }
 
     @Override public void onTextMessage(String text) {
+        if (text.length() > GameConnectorRequests.MAX_REQUEST_BYTES
+                || text.getBytes(StandardCharsets.UTF_8).length > GameConnectorRequests.MAX_REQUEST_BYTES) return;
         try {
             JsonObject message = JsonParser.parseString(text).getAsJsonObject();
             String type = message.has("type") ? message.get("type").getAsString() : "";
+            if ("connector.request".equals(type)) {
+                long epoch = connectionEpoch.get();
+                requests.receive(message, () -> canHandleRequests(epoch), frame -> sendResponse(epoch, frame));
+                return;
+            }
             if ("error".equals(type)) {
                 String code = message.has("code") ? message.get("code").getAsString() : "unknown";
                 if (!code.matches("[a-z_]{1,64}")) code = "unknown";
@@ -167,11 +185,23 @@ public final class GameConnectorService implements WebSocketHandler {
         }
     }
 
-    public void stop() { if (endpoint != null) endpoint.shutdown(); }
+    public void stop() {
+        onDisconnected();
+        if (endpoint != null) endpoint.shutdown();
+    }
+
+    private boolean canHandleRequests(long epoch) {
+        return authenticated && connectionEpoch.get() == epoch && endpoint != null && endpoint.isConnected();
+    }
+
+    private synchronized void sendResponse(long epoch, String frame) {
+        if (canHandleRequests(epoch)) endpoint.send(frame);
+    }
 
     /** Handles a reset request received over an authenticated Manager connector session. */
     private void resetCredentialAndReconnect() {
         authenticated = false;
+        connectionEpoch.incrementAndGet();
         try {
             Files.deleteIfExists(credentialFile);
             credential = null;
@@ -213,14 +243,22 @@ public final class GameConnectorService implements WebSocketHandler {
         return registerFeature(eventName, () -> { });
     }
 
+    public AutoCloseable registerRequest(String feature, Function<JsonObject, JsonObject> handler) {
+        validateFeatureName(feature);
+        requests.register(feature, handler);
+        AutoCloseable declaration = registerFeature(feature);
+        return () -> {
+            requests.unregister(feature, handler);
+            declaration.close();
+        };
+    }
+
     /**
      * Registers a feature and invokes {@code onReady} after each authenticated
      * feature negotiation. Callbacks run on the Tools server dispatcher.
      */
     public AutoCloseable registerFeature(String eventName, Runnable onReady) {
-        if (eventName == null || !eventName.matches("[a-z][A-Za-z0-9]{0,63}")) {
-            throw new IllegalArgumentException("Invalid game connector event name");
-        }
+        validateFeatureName(eventName);
         featureEvents.add(eventName);
         featureReadyCallbacks.computeIfAbsent(eventName, ignored -> ConcurrentHashMap.newKeySet()).add(onReady);
         sendFeatures();
@@ -236,6 +274,12 @@ public final class GameConnectorService implements WebSocketHandler {
             }
             sendFeatures();
         };
+    }
+
+    private static void validateFeatureName(String name) {
+        if (name == null || !name.matches("[a-z][A-Za-z0-9]{0,63}")) {
+            throw new IllegalArgumentException("Invalid game connector feature name");
+        }
     }
 
     /** Sends a bounded payload only after the backend accepted the declared feature. */
@@ -274,7 +318,7 @@ public final class GameConnectorService implements WebSocketHandler {
                 && endpoint != null && endpoint.isConnected();
     }
 
-    private void sendFeatures() {
+    private synchronized void sendFeatures() {
         if (!authenticated || !settings.webUseWebsockets || endpoint == null || !endpoint.isConnected()) return;
         JsonObject message = new JsonObject();
         message.addProperty("type", "connector.features");

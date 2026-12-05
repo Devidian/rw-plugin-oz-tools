@@ -1,5 +1,8 @@
 # PLANS.md
 
+- [x] Add authenticated, bounded GameConnector requests and category-specific native definition export.
+- [x] Verify native item, NPC and clothing catalogs through the isolated Development Manager connector.
+
 - [x] Add independent optional event reporting alongside the Discord bridge.
 - [ ] Verify Events lifecycle, erasure and Manager capability negotiation on Development.
 

@@ -6,6 +6,14 @@ Open **Privacy** in the plugin shortcut menu or run `/ozt privacy`. The overlay 
 
 **Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4 JAR.
 
+The authenticated Manager GameConnector advertises `gameDefinitionsV1` for item,
+NPC and clothing catalogs. Each category exposes the exact native game version and build,
+the independent format version, and a SHA-256 fingerprint of the ordered
+identifier and localized-name data. A catalog request must match this metadata.
+Plugins can register their own versioned request handlers through
+`OZTools.registerGameConnectorRequest`. Handlers run on the game server thread.
+Close the returned registration when the feature is disabled or unloaded.
+
 External-data purpose owners may register a decision listener through `ExternalDataConsent.registerDecisionListener`; registration returns a closeable for plugin shutdown. Callbacks run after the versioned decision is stored and can refresh connected external snapshots.
 
 Player self-erasure is reserved for an explicitly configured Development test character. It is disabled by default.

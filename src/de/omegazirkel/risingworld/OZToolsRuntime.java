@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 
 import de.omegazirkel.risingworld.tools.Colors;
 import de.omegazirkel.risingworld.tools.FileChangeListener;
@@ -28,6 +29,7 @@ import de.omegazirkel.risingworld.tools.ToolsPlayerPreferences;
 import de.omegazirkel.risingworld.tools.WSClientEndpoint;
 import de.omegazirkel.risingworld.tools.GameConnectorService;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import de.omegazirkel.risingworld.tools.db.SQLiteConnectionFactory;
 import de.omegazirkel.risingworld.tools.settings.PlayerPluginAdminSettings;
 import de.omegazirkel.risingworld.tools.ui.AdminPluginSettingsPanel;
@@ -109,24 +111,21 @@ class OZToolsRuntime extends Plugin {
     private static final Set<GameConnectorFeatureRegistration> connectorFeatureRegistrations = ConcurrentHashMap.newKeySet();
 
     private static final class GameConnectorFeatureRegistration implements AutoCloseable {
-        private final String eventName;
-        private final Runnable onReady;
+        private final Function<OZToolsRuntime, AutoCloseable> register;
         private volatile AutoCloseable delegate = () -> { };
 
-        private GameConnectorFeatureRegistration(String eventName, Runnable onReady) {
-            this.eventName = eventName;
-            this.onReady = onReady;
+        private GameConnectorFeatureRegistration(Function<OZToolsRuntime, AutoCloseable> register) {
+            this.register = register;
         }
 
         private synchronized void bind(OZToolsRuntime runtime) {
+            if (!connectorFeatureRegistrations.contains(this)) return;
             try {
                 delegate.close();
             } catch (Exception ignored) {
                 // The old connector may already have been stopped during settings reload.
             }
-            delegate = runtime.gameConnectorService.registerFeature(eventName, () -> {
-                if (runtime.serverThreadDispatcher != null) runtime.serverThreadDispatcher.dispatch(onReady);
-            });
+            delegate = register.apply(runtime);
         }
 
         @Override
@@ -247,7 +246,7 @@ class OZToolsRuntime extends Plugin {
                 () -> executeDelayed(5, this::reloadPluginsAfterClosingWindows));
         activePluginUpdateService = pluginUpdateService;
         activeTools = this;
-        gameConnectorService = new GameConnectorService((OZTools) this, s);
+        gameConnectorService = new GameConnectorService((OZTools) this, s, serverThreadDispatcher);
         rebindGameConnectorFeatures();
         gameConnectorService.start();
         managerErasureFeature = registerGameConnectorFeature("playerErasure");
@@ -529,7 +528,7 @@ class OZToolsRuntime extends Plugin {
         configureThreadDiagnostics();
         if (gameConnectorService != null) {
             gameConnectorService.stop();
-            gameConnectorService = new GameConnectorService((OZTools) this, s);
+            gameConnectorService = new GameConnectorService((OZTools) this, s, serverThreadDispatcher);
             rebindGameConnectorFeatures();
             gameConnectorService.start();
         }
@@ -557,12 +556,27 @@ class OZToolsRuntime extends Plugin {
     }
 
     public static AutoCloseable registerGameConnectorFeature(String eventName, Runnable onReady) {
+        return addGameConnectorRegistration(runtime -> runtime.gameConnectorService.registerFeature(eventName, () -> {
+            if (runtime.serverThreadDispatcher != null) runtime.serverThreadDispatcher.dispatch(onReady);
+        }));
+    }
+
+    public static AutoCloseable registerGameConnectorRequest(String feature, Function<JsonObject, JsonObject> handler) {
+        return addGameConnectorRegistration(runtime -> runtime.gameConnectorService.registerRequest(feature, handler));
+    }
+
+    private static AutoCloseable addGameConnectorRegistration(Function<OZToolsRuntime, AutoCloseable> register) {
         OZToolsRuntime runtime = activeTools;
-        GameConnectorFeatureRegistration registration = new GameConnectorFeatureRegistration(eventName, onReady);
+        GameConnectorFeatureRegistration registration = new GameConnectorFeatureRegistration(register);
         connectorFeatureRegistrations.add(registration);
         // Plugins may be enabled before Tools during a full reload. Keep their
         // declaration until Tools is available and binds it during onEnable.
-        if (runtime != null && runtime.gameConnectorService != null) registration.bind(runtime);
+        try {
+            if (runtime != null && runtime.gameConnectorService != null) registration.bind(runtime);
+        } catch (RuntimeException ex) {
+            registration.close();
+            throw ex;
+        }
         return registration;
     }
 
