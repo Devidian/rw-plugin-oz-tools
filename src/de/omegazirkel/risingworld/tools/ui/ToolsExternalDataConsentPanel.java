@@ -36,7 +36,7 @@ public final class ToolsExternalDataConsentPanel extends BasePlayerPluginSetting
     @Override
     protected void redrawContent() {
         flexWrapper.removeAllChilds();
-        for (Purpose purpose : ExternalDataConsent.activePurposes()) {
+        for (Purpose purpose : ExternalDataConsent.reviewablePurposes()) {
             flexWrapper.addChild(consentRow(uiPlayer, purpose, this::redrawContent));
         }
     }
@@ -121,7 +121,7 @@ public final class ToolsExternalDataConsentPanel extends BasePlayerPluginSetting
     }
 
     private static void decide(Player player, Purpose purpose, boolean accepted, Runnable refresh) {
-        if (ExternalDataConsent.activePurposes().contains(purpose)) {
+        if (ExternalDataConsent.reviewablePurposes().contains(purpose)) {
             ExternalDataConsent.decide(player, purpose, accepted);
         }
         refresh.run();

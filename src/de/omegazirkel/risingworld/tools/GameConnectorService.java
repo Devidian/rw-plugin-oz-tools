@@ -30,6 +30,7 @@ import net.risingworld.api.events.general.HttpRequestEvent;
 /** Outbound-only Manager connector. Credentials are kept outside PluginSettings. */
 public final class GameConnectorService implements WebSocketHandler {
     private static final String LIVE_EVENTS_FEATURE = "ozEvent";
+    private static final String ADVANCED_CHAT_FEATURE = "advancedChat";
     private final OZTools plugin;
     private final PluginSettings settings;
     private final Path credentialFile;
@@ -42,6 +43,7 @@ public final class GameConnectorService implements WebSocketHandler {
     private final AtomicLong eventSequence = new AtomicLong();
     private final AtomicLong connectionEpoch = new AtomicLong();
     private final GameConnectorRequests requests;
+    private final ServerThreadDispatcher dispatcher;
     private volatile WSClientEndpoint endpoint;
     private volatile String credential;
     private volatile boolean authenticated;
@@ -54,6 +56,7 @@ public final class GameConnectorService implements WebSocketHandler {
     public GameConnectorService(OZTools plugin, PluginSettings settings, ServerThreadDispatcher dispatcher) {
         this.plugin = plugin;
         this.settings = settings;
+        this.dispatcher = dispatcher;
         this.requests = new GameConnectorRequests(dispatcher);
         registerRequest(GameDefinitionExport.FEATURE, new GameDefinitionExport()::handle);
         this.credentialFile = Path.of(plugin.getPath()).resolve("web.connector.credential");
@@ -100,19 +103,29 @@ public final class GameConnectorService implements WebSocketHandler {
 
     @Override public synchronized void onConnected(WSClientEndpoint client) {
         authenticated = false;
-        connectionEpoch.incrementAndGet();
+        long epoch = connectionEpoch.incrementAndGet();
         acceptedFeatureEvents.clear();
         eventSequence.set(0);
+        if (credential == null) {
+            // The socket may open before the native server has bound its port.
+            dispatcher.dispatch(() -> plugin.executeDelayed(1, () -> provision(client, epoch)));
+            return;
+        }
         JsonObject message = new JsonObject();
         message.addProperty("schemaVersion", 1);
-        if (credential == null) {
-            message.addProperty("type", "connector.provision");
-            // This is the game runtime's bound port, not an administrator setting.
-            message.addProperty("gamePort", Server.getPort());
-        } else {
-            message.addProperty("type", "connector.authenticate");
-            message.addProperty("credential", credential);
-        }
+        message.addProperty("type", "connector.authenticate");
+        message.addProperty("credential", credential);
+        client.send(message.toString());
+    }
+
+    private synchronized void provision(WSClientEndpoint client, long epoch) {
+        if (connectionEpoch.get() != epoch || endpoint != client || !client.isConnected()) return;
+        int port = Server.getPort();
+        if (port <= 0) return; // The peer will close and the connector will retry.
+        JsonObject message = new JsonObject();
+        message.addProperty("schemaVersion", 1);
+        message.addProperty("type", "connector.provision");
+        message.addProperty("gamePort", port);
         client.send(message.toString());
     }
 
@@ -150,6 +163,7 @@ public final class GameConnectorService implements WebSocketHandler {
                 String receivedCredential = message.get("credential").getAsString();
                 if (!storeCredential(receivedCredential)) return;
                 credential = receivedCredential;
+                if (endpoint != null) endpoint.reconnect();
                 return;
             }
             if ("connector.authenticated".equals(type) && settings.webUseWebsockets && endpoint != null) {
@@ -172,6 +186,7 @@ public final class GameConnectorService implements WebSocketHandler {
                     // Older Manager peers acknowledge unknown features. Require explicit support for audit data.
                     if (LIVE_EVENTS_FEATURE.equals(eventName)
                             && (!message.has("ozEventsLive") || !message.get("ozEventsLive").getAsBoolean())) continue;
+                    if (ADVANCED_CHAT_FEATURE.equals(eventName) && !supportsAdvancedChat(message)) continue;
                     acceptedFeatureEvents.add(eventName);
                     Set<Runnable> callbacks = featureReadyCallbacks.get(eventName);
                     if (callbacks != null) {
@@ -183,6 +198,19 @@ public final class GameConnectorService implements WebSocketHandler {
         } catch (RuntimeException ex) {
             OZTools.logger().warn("Invalid game connector response");
         }
+    }
+
+    static boolean supportsAdvancedChat(JsonObject acknowledgement) {
+        JsonElement version = acknowledgement.get("advancedChatVersion");
+        return version != null && version.isJsonPrimitive() && version.getAsJsonPrimitive().isNumber()
+                && "1".equals(version.getAsString());
+    }
+
+    /** The current authenticated session has explicitly accepted the registered feature. */
+    public boolean isFeatureReady(String feature) {
+        WSClientEndpoint connection = endpoint;
+        return feature != null && settings.webUseWebsockets && authenticated && featureEvents.contains(feature)
+                && acceptedFeatureEvents.contains(feature) && connection != null && connection.isConnected();
     }
 
     public void stop() {
@@ -284,10 +312,7 @@ public final class GameConnectorService implements WebSocketHandler {
 
     /** Sends a bounded payload only after the backend accepted the declared feature. */
     public synchronized boolean publishFeatureEvent(String eventName, JsonElement data) {
-        if (eventName == null || data == null || !featureEvents.contains(eventName)
-                || !acceptedFeatureEvents.contains(eventName) || endpoint == null || !endpoint.isConnected()) {
-            return false;
-        }
+        if (data == null || !isFeatureReady(eventName)) return false;
         JsonObject message = new JsonObject();
         message.addProperty("type", "connector.event");
         message.addProperty("schemaVersion", 1);
@@ -295,7 +320,8 @@ public final class GameConnectorService implements WebSocketHandler {
         message.addProperty("sequence", eventSequence.incrementAndGet());
         message.add("data", data);
         String payload = message.toString();
-        if (LIVE_EVENTS_FEATURE.equals(eventName) && payload.getBytes(StandardCharsets.UTF_8).length > 4096) {
+        if ((LIVE_EVENTS_FEATURE.equals(eventName) || ADVANCED_CHAT_FEATURE.equals(eventName))
+                && payload.getBytes(StandardCharsets.UTF_8).length > 4096) {
             return false;
         }
         return endpoint.send(payload);

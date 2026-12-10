@@ -70,7 +70,7 @@ class OZToolsRuntime extends Plugin {
     private ThreadDiagnostics threadDiagnostics;
     private PluginUpdateService pluginUpdateService;
     private PluginUpdateActions pluginUpdateActions;
-    private GameConnectorService gameConnectorService;
+    private volatile GameConnectorService gameConnectorService;
     private static volatile PluginUpdateService activePluginUpdateService;
     private static volatile OZToolsRuntime activeTools;
 
@@ -405,7 +405,7 @@ class OZToolsRuntime extends Plugin {
         Player consentPlayer = event.getPlayer();
         if (consentPlayer != null && !consentPlayer.hasAttribute("tools.privacy.loginNoticeShown")) {
             consentPlayer.setAttribute("tools.privacy.loginNoticeShown", true);
-            var purposes = de.omegazirkel.risingworld.tools.ExternalDataConsent.activePurposes();
+            var purposes = de.omegazirkel.risingworld.tools.ExternalDataConsent.spawnNoticePurposes();
             boolean pending = purposes.stream().anyMatch(purpose -> de.omegazirkel.risingworld.tools.ExternalDataConsent.status(
                     consentPlayer.getDbID(), purpose) == de.omegazirkel.risingworld.tools.ExternalDataConsent.Status.PENDING);
             boolean declined = purposes.stream().anyMatch(purpose -> de.omegazirkel.risingworld.tools.ExternalDataConsent.status(
@@ -584,6 +584,12 @@ class OZToolsRuntime extends Plugin {
         for (GameConnectorFeatureRegistration registration : connectorFeatureRegistrations) {
             registration.bind(this);
         }
+    }
+
+    public static boolean isGameConnectorFeatureReady(String feature) {
+        OZToolsRuntime runtime = activeTools;
+        GameConnectorService connector = runtime == null ? null : runtime.gameConnectorService;
+        return connector != null && connector.isFeatureReady(feature);
     }
 
     public static boolean publishGameConnectorEvent(String eventName, JsonElement data) {

@@ -15,7 +15,7 @@ import net.risingworld.api.objects.Player;
 /** Server-local, purpose-specific player approval for external data transfers. */
 public final class ExternalDataConsent {
     public enum Purpose {
-        MANAGER("manager"), MAP("map"), DISCORD("discord"), STARGATE("stargate"), INTERCOM("intercom");
+        MANAGER("manager"), MAP("map"), DISCORD("discord"), STARGATE("stargate"), INTERCOM("intercom"), ADVANCED_CHAT("advancedChat");
 
         private final String key;
         Purpose(String key) { this.key = key; }
@@ -27,16 +27,24 @@ public final class ExternalDataConsent {
 
     public static final int TEXT_VERSION = 1;
     private static final String PREFIX = "oztools.externalConsent.";
-    private static final ConcurrentHashMap<Purpose, BooleanSupplier> ACTIVE_PURPOSES = new ConcurrentHashMap<>();
+    private record Registration(BooleanSupplier active, boolean noticeOnSpawn) { }
+    private static final ConcurrentHashMap<Purpose, Registration> ACTIVE_PURPOSES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Purpose, CopyOnWriteArrayList<BiConsumer<Integer, Status>>> DECISION_LISTENERS = new ConcurrentHashMap<>();
 
     private ExternalDataConsent() { }
 
     /** Feature plugins declare whether their external player-data flow is active. */
     public static AutoCloseable registerPurpose(Purpose purpose, BooleanSupplier active) {
+        return registerPurpose(purpose, active, true);
+    }
+
+    /** Features that notify on transport readiness can opt out of the generic spawn notice. */
+    public static AutoCloseable registerPurpose(Purpose purpose, BooleanSupplier active, boolean noticeOnSpawn) {
         if (purpose == null || active == null) throw new IllegalArgumentException("Purpose and provider required");
-        ACTIVE_PURPOSES.put(purpose, active);
-        return () -> ACTIVE_PURPOSES.remove(purpose, active);
+        Registration registration = new Registration(active, noticeOnSpawn);
+        ACTIVE_PURPOSES.put(purpose, registration);
+        return () -> ACTIVE_PURPOSES.computeIfPresent(purpose,
+                (key, current) -> current == registration ? null : current);
     }
 
     /** Feature plugins can refresh external snapshots immediately after a player decision. */
@@ -49,11 +57,38 @@ public final class ExternalDataConsent {
     }
 
     public static List<Purpose> activePurposes() {
+        return purposes(false, false);
+    }
+
+    /** Keep manually managed decisions accessible while their transport is offline. */
+    public static List<Purpose> reviewablePurposes() {
+        return purposes(false, true);
+    }
+
+    public static List<Purpose> spawnNoticePurposes() {
+        return purposes(true, false);
+    }
+
+    private static List<Purpose> purposes(boolean spawnNotice, boolean reviewable) {
         return Arrays.stream(Purpose.values()).filter(purpose -> {
-            BooleanSupplier active = ACTIVE_PURPOSES.get(purpose);
-            try { return active != null && active.getAsBoolean(); }
+            Registration registration = ACTIVE_PURPOSES.get(purpose);
+            if (registration == null) return false;
+            if (!registration.noticeOnSpawn()) {
+                if (spawnNotice) return false;
+                if (reviewable) return true;
+            }
+            try { return registration.active().getAsBoolean(); }
             catch (RuntimeException ex) { return false; }
         }).toList();
+    }
+
+    /** Called on the game thread while the feature is operational. */
+    public static void notifyPending(Player player, Purpose purpose, String title, String notice) {
+        String attribute = PREFIX + purpose.key + ".noticeShown";
+        if (!player.hasAttribute(attribute) && status(player.getDbID(), purpose) == Status.PENDING) {
+            player.setAttribute(attribute, true);
+            player.showInfoMessageBox(title, notice);
+        }
     }
 
     public static List<DeclinedPlayer> declinedPlayers() {

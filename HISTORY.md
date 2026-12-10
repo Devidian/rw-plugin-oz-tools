@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.33.0] - 2026-12-10
+
+- Add Advanced Chat consent and authenticated feature readiness. Preserve Discord consent access during connection outages.
+
 ## [0.32.0] - 2026-12-05 | Manager definition catalogs
 
 - Register authenticated, versioned Manager requests and dispatch them on the game server thread.

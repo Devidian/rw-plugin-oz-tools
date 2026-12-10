@@ -55,7 +55,7 @@ public final class ToolsPrivacyOverlay extends BasePluginOverlayWithTabs {
 
     @Override
     protected void setupTabs() {
-        List<Purpose> purposes = ExternalDataConsent.activePurposes();
+        List<Purpose> purposes = ExternalDataConsent.reviewablePurposes();
         if (purposes.isEmpty()) {
             selectedPurpose = null;
             UILabel empty = new UILabel(t().get("tc.privacy.empty", uiPlayer));
