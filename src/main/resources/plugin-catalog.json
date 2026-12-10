@@ -67,6 +67,11 @@
       "directory": "OZDiscordConnect"
     },
     {
+      "name": "OZ - Advanced Chat",
+      "repository": "Devidian/rw-plugin-oz-advanced-chat",
+      "directory": "OZAdvancedChat"
+    },
+    {
       "name": "OZ - Global Intercom",
       "repository": "Devidian/rw-plugin-oz-global-intercom",
       "directory": "OZGlobalIntercom"

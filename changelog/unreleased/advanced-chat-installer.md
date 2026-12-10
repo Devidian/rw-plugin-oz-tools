@@ -1,0 +1,1 @@
+- Offer OZ Advanced Chat in the trusted in-game plugin installer.
