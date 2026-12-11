@@ -12,9 +12,24 @@
       "directory": "OZEvents"
     },
     {
-      "name": "OZ - Factions",
-      "repository": "Devidian/rw-plugin-oz-factions",
-      "directory": "OZPlayerFactions"
+      "name": "OZ - Wallet",
+      "repository": "Devidian/rw-plugin-oz-wallet",
+      "directory": "OZWallet"
+    },
+    {
+      "name": "OZ - Mail",
+      "repository": "Devidian/rw-plugin-oz-mail",
+      "directory": "OZMail"
+    },
+    {
+      "name": "OZ - Shop",
+      "repository": "Devidian/rw-plugin-oz-shop",
+      "directory": "OZShop"
+    },
+    {
+      "name": "OZ - Admin Utils",
+      "repository": "Devidian/rw-plugin-oz-admin-utils",
+      "directory": "OZAdminUtils"
     },
     {
       "name": "OZ - Service NPC",
@@ -22,19 +37,14 @@
       "directory": "OZServiceNPC"
     },
     {
-      "name": "OZ - Marketplace",
-      "repository": "Devidian/rw-plugin-oz-marketplace",
-      "directory": "OZMarketplace"
+      "name": "OZ - Factions",
+      "repository": "Devidian/rw-plugin-oz-factions",
+      "directory": "OZPlayerFactions"
     },
     {
-      "name": "OZ - Wallet",
-      "repository": "Devidian/rw-plugin-oz-wallet",
-      "directory": "OZWallet"
-    },
-    {
-      "name": "OZ - Shop",
-      "repository": "Devidian/rw-plugin-oz-shop",
-      "directory": "OZShop"
+      "name": "OZ - Rewards",
+      "repository": "Devidian/rw-plugin-oz-rewards",
+      "directory": "OZRewards"
     },
     {
       "name": "OZ - GPS",
@@ -47,19 +57,14 @@
       "directory": "OZLandClaim"
     },
     {
-      "name": "OZ - Rewards",
-      "repository": "Devidian/rw-plugin-oz-rewards",
-      "directory": "OZRewards"
+      "name": "OZ - Marketplace",
+      "repository": "Devidian/rw-plugin-oz-marketplace",
+      "directory": "OZMarketplace"
     },
     {
-      "name": "OZ - Mail",
-      "repository": "Devidian/rw-plugin-oz-mail",
-      "directory": "OZMail"
-    },
-    {
-      "name": "OZ - Admin Utils",
-      "repository": "Devidian/rw-plugin-oz-admin-utils",
-      "directory": "OZAdminUtils"
+      "name": "OZ - Global Intercom",
+      "repository": "Devidian/rw-plugin-oz-global-intercom",
+      "directory": "OZGlobalIntercom"
     },
     {
       "name": "OZ - Discord Connect",
@@ -72,11 +77,6 @@
       "directory": "OZAdvancedChat"
     },
     {
-      "name": "OZ - Global Intercom",
-      "repository": "Devidian/rw-plugin-oz-global-intercom",
-      "directory": "OZGlobalIntercom"
-    },
-    {
       "name": "OZ - Bosses",
       "repository": "Devidian/rw-plugin-oz-bosses",
       "directory": "OZBosses"
@@ -85,6 +85,36 @@
       "name": "OZ - Stargate",
       "repository": "Devidian/rw-plugin-oz-stargate",
       "directory": "OZStargate"
+    }
+  ],
+  "externalPlugins": [
+    {
+      "name": "RespawnNpc",
+      "repository": "mahagst/rw-respawn-npc",
+      "directory": "RespawnNpc",
+      "archive": "RespawnNpc.zip",
+      "jar": "RespawnNpc.jar"
+    },
+    {
+      "name": "RespawnChest",
+      "repository": "mahagst/rw-respawn-chest",
+      "directory": "RespawnChest",
+      "archive": "RespawnChest.zip",
+      "jar": "RespawnChest.jar"
+    },
+    {
+      "name": "RepairChest",
+      "repository": "mahagst/rw-repair-chest",
+      "directory": "RepairChest",
+      "archive": "RepairChest.zip",
+      "jar": "RepairChest.jar"
+    },
+    {
+      "name": "EggAlarm",
+      "repository": "mahagst/rw-egg-alarm",
+      "directory": "EggAlarm",
+      "archive": "EggAlarm.zip",
+      "jar": "EggAlarm.jar"
     }
   ]
 }

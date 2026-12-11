@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import de.omegazirkel.risingworld.OZTools;
 import de.omegazirkel.risingworld.tools.I18n;
 import net.risingworld.api.objects.Player;
@@ -45,7 +46,7 @@ public abstract class BasePlayerPluginDataPanel extends OZUIElement {
         titleLabel.style.height.set(32, Unit.Pixel);
         titleLabel.setFont(Font.DefaultBold);
         titleLabel.setFontSize(22);
-        titleLabel.setFontColor(0xF4F0E6FF);
+        titleLabel.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         titleLabel.setTextAlign(TextAnchor.MiddleLeft);
         addChild(titleLabel);
 
@@ -57,7 +58,7 @@ public abstract class BasePlayerPluginDataPanel extends OZUIElement {
         descLabel.style.height.set(24, Unit.Pixel);
         descLabel.setFont(Font.Default);
         descLabel.setFontSize(14);
-        descLabel.setFontColor(0xC8C0B2FF);
+        descLabel.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         descLabel.setTextAlign(TextAnchor.MiddleLeft);
         addChild(descLabel);
 
@@ -67,7 +68,7 @@ public abstract class BasePlayerPluginDataPanel extends OZUIElement {
         content.style.top.set(50, Unit.Pixel);
         content.setSize(92, 78, true);
         content.style.borderTopWidth.set(1);
-        content.style.borderTopColor.set(0x6A5228FF);
+        content.style.borderTopColor.set(UITheme.color("separator.primary", 0x6A5228FF));
         addChild(content);
     }
 
@@ -99,7 +100,7 @@ public abstract class BasePlayerPluginDataPanel extends OZUIElement {
         placeholderLabel.style.height.set(48, Unit.Pixel);
         placeholderLabel.setFont(Font.DefaultBold);
         placeholderLabel.setFontSize(15);
-        placeholderLabel.setFontColor(0xC8C0B2FF);
+        placeholderLabel.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         placeholderLabel.setTextAlign(TextAnchor.MiddleLeft);
         placeholderLabel.setTextWrap(true);
         return placeholderLabel;

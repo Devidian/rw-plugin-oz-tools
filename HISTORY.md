@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.34.0] - 2026-12-11
+
+- Browse a paginated plugin catalog and choose separate catalog refresh and release checks.
+- Edit long multiline Plugin Settings safely, including Rich Text. Keep the existing saved text when the game cannot return it in full.
+- Customize supported OZ plugin surfaces with server-wide themes and enable the read-only administrator item inspector in inventory.
+- Install compatible external catalog plugins through administrator controls. The former external repository setting has been retired.
+- Add OZ Advanced Chat to the in-game installer catalog.
+
 ## [0.33.0] - 2026-12-10
 
 - Add Advanced Chat consent and authenticated feature readiness. Preserve Discord consent access during connection outages.

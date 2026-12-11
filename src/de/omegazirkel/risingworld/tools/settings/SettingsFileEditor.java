@@ -3,7 +3,6 @@ package de.omegazirkel.risingworld.tools.settings;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 
 import de.omegazirkel.risingworld.OZTools;
 
@@ -12,14 +11,12 @@ public final class SettingsFileEditor {
     }
 
     public static boolean writeValue(Path settingsFile, String key, String value) {
-        if (settingsFile == null || key == null || key.isBlank()) {
+        if (settingsFile == null || key == null || key.isBlank() || value == null) {
             return false;
         }
         try {
             if (settingsFile.getFileName().toString().endsWith(".json")) {
-                Map<String, String> values = JsonSettingsFile.loadFlat(settingsFile);
-                values.put(key, value);
-                JsonSettingsFile.writeFlatAtomically(settingsFile, values);
+                JsonSettingsFile.updateValueAtomically(settingsFile, key, value);
                 return true;
             }
             /* Legacy editor retained solely for an unmigrated runtime file. */
@@ -27,6 +24,7 @@ public final class SettingsFileEditor {
                     ? Files.readAllLines(settingsFile, java.nio.charset.StandardCharsets.UTF_8)
                     : new java.util.ArrayList<>();
             String prefix = key + "=";
+            String legacyValue = value.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\\n");
             boolean replaced = false;
             for (int i = 0; i < lines.size(); i++) {
                 String trimmed = lines.get(i).trim();
@@ -34,13 +32,13 @@ public final class SettingsFileEditor {
                     continue;
                 }
                 if (trimmed.startsWith(prefix)) {
-                    lines.set(i, prefix + value);
+                    lines.set(i, prefix + legacyValue);
                     replaced = true;
                     break;
                 }
             }
             if (!replaced) {
-                lines.add(prefix + value);
+                lines.add(prefix + legacyValue);
             }
             Files.write(settingsFile, lines, java.nio.charset.StandardCharsets.UTF_8);
             return true;

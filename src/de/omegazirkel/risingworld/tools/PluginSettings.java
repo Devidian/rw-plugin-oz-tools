@@ -28,6 +28,7 @@ public class PluginSettings {
 	// Settings
 	public String logLevel = Level.DEBUG.name();
 	public boolean logInternal = false;
+	public String uiTheme = "oz-default";
 	public boolean reloadOnChange = false;
 	public boolean enablePluginWelcomeMessage = false;
 	public boolean threadDiagnosticsEnabled = false;
@@ -36,7 +37,9 @@ public class PluginSettings {
 	public int pluginUpdateCheckDelayBetweenPluginsSeconds = 3;
 	/** Optional GitHub API token. Intentionally JSON-only: never expose secrets in the admin UI. */
 	public String githubToken = "";
-	public boolean allowExternalPluginRepositories = false;
+	/** @deprecated External GitHub repositories are enabled. This field is kept for binary compatibility. */
+	@Deprecated
+	public boolean allowExternalPluginRepositories = true;
 	/** Allows opt-in attempts to replace installed plugin files on Windows. */
 	public boolean allowWindowsUpdate = false;
 	/** Native plugin HTTP routes are disabled unless an administrator explicitly opts in. */
@@ -83,6 +86,7 @@ public class PluginSettings {
 			java.util.Map<String, String> defaults = JsonSettingsFile.loadFlat(defaultSettingsFile);
 			if (settings.isEmpty() && defaults.isEmpty()) logger().warn("No JSON settings files found. Using defaults.");
 			// fill global values
+			uiTheme = value(settings, defaults, "ui.theme", "oz-default");
 			logLevel = value(settings, defaults, "logLevel", "ALL");
 			logInternal = value(settings, defaults, "logInternal", "false")
 					.contentEquals("true");
@@ -91,7 +95,6 @@ public class PluginSettings {
 			threadDiagnosticsEnabled = value(settings, defaults, "threadDiagnosticsEnabled", "false")
 					.contentEquals("true");
 			automaticPluginUpdateCheck = value(settings, defaults, "automaticPluginUpdateCheck", "false").contentEquals("true");
-			allowExternalPluginRepositories = value(settings, defaults, "allowExternalPluginRepositories", "false").contentEquals("true");
 			allowWindowsUpdate = value(settings, defaults, "allowWindowsUpdate", "false").contentEquals("true");
 			webAllowUnsecureRequests = value(settings, defaults, "web.allowUnsecureRequests", "false").contentEquals("true");
 			webAllowRoutes = value(settings, defaults, "web.allowRoutes", "false").contentEquals("true");
@@ -136,6 +139,11 @@ public class PluginSettings {
 						List.of("ALL", "TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL", "OFF")),
 				entry("logInternal", "Log internal", "If true, log output is printed to the default console.",
 						AdminSettingsType.BOOLEAN),
+				AdminSettingsEntry.group("appearance", "Appearance"),
+				new AdminSettingsEntry("ui.theme", "UI theme", "Select a theme directory from the OZ Tools themes folder.",
+						uiTheme, "oz-default", AdminSettingsType.SELECT, false,
+						value -> SettingsFileEditor.writeValue(settingsFile, "ui.theme", value),
+						de.omegazirkel.risingworld.tools.ui.theme.UITheme.available()),
 				AdminSettingsEntry.group("runtime", "Runtime"),
 				entry("reloadOnChange", "Reload on change", "If true, jar changes trigger delayed plugin reloads.",
 						AdminSettingsType.BOOLEAN),
@@ -148,7 +156,6 @@ public class PluginSettings {
 				entry("pluginUpdateCheckDelaySeconds", "Update-check delay", "Delay in seconds after startup.", AdminSettingsType.INTEGER),
 				entry("pluginUpdateCheckDelayBetweenPluginsSeconds", "Update-check interval",
 						"Delay in seconds between public GitHub requests.", AdminSettingsType.INTEGER),
-				entry("allowExternalPluginRepositories", "Allow external repositories", "Allow public non-OZ GitHub repositories.", AdminSettingsType.BOOLEAN),
 				entry("allowWindowsUpdate", "Allow Windows updates",
 						"Attempt installed-plugin updates on Windows. Running plugins can still lock files and cause the update to fail.",
 						AdminSettingsType.BOOLEAN),

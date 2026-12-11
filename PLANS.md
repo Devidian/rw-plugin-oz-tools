@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [x] Add inventory item inspection, server-wide themes, catalog pagination and long text editing.
+
 - [x] Add authenticated, bounded GameConnector requests and category-specific native definition export.
 - [x] Verify native item, NPC and clothing catalogs through the isolated Development Manager connector.
 

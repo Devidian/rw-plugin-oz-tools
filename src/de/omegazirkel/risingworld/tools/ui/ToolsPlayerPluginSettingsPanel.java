@@ -1,23 +1,22 @@
 package de.omegazirkel.risingworld.tools.ui;
 
-import java.util.HashSet;
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.List;
-import java.util.Set;
+import java.util.function.IntConsumer;
 
 import de.omegazirkel.risingworld.OZTools;
 import de.omegazirkel.risingworld.tools.I18n;
 import de.omegazirkel.risingworld.tools.ToolsPlayerPreferences;
 import net.risingworld.api.events.player.ui.PlayerUITextFieldChangeEvent;
 import net.risingworld.api.objects.Player;
-import net.risingworld.api.ui.UIElement;
-import net.risingworld.api.ui.UILabel;
 import net.risingworld.api.ui.UITextField;
 import net.risingworld.api.ui.style.Pivot;
-import net.risingworld.api.ui.style.Position;
 import net.risingworld.api.ui.style.Unit;
 
 public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPanel {
-    private static final Set<Integer> CUSTOM_LANGUAGE_INPUT_IDS = new HashSet<>();
+    private static final List<Integer> PAGE_SIZES = List.of(5, 10, 15);
+    private static final List<String> LANGUAGE_SOURCES = List.of(ToolsPlayerPreferences.LANGUAGE_SOURCE_SYSTEM,
+            ToolsPlayerPreferences.LANGUAGE_SOURCE_GAME, ToolsPlayerPreferences.LANGUAGE_SOURCE_CUSTOM);
     private final Player uiPlayer;
 
     private static I18n t() {
@@ -33,30 +32,12 @@ public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPane
     protected void redrawContent() {
         flexWrapper.removeAllChilds();
         flexWrapper.addChild(createIconStyleSettings());
-        OZUIElement quickMenu = defaultSettingsContainer();
-        quickMenu.style.height.set(104, Unit.Pixel);
-        quickMenu.addChild(defaultSettingsLabel(t().get("tc.tools.setting.quick.menu.scale", uiPlayer)));
-        int selectedScale = ToolsPlayerPreferences.quickMenuScale(uiPlayer);
-        for (int value = 1; value <= 3; value++) {
-            final int nextScale = value;
-            boolean selected = value == selectedScale;
-            AdvancedButton button = AdvancedButtonFactory.custom(new AdvancedButtonState(
-                    AdvancedBaseButton.State.DEFAULT,
-                    selected ? 0xD7AE55FF : 0x7A5D2AFF,
-                    selected ? 0x1D4D2AFF : 0x182F20FF,
-                    selected ? 0xF2C766FF : 0xD8D0C0FF,
-                    0xD7AE55FF, selected ? 0x286B39FF : 0x244D30FF,
-                    "x" + value, event -> {
-                        if (ToolsPlayerPreferences.quickMenuScale(uiPlayer) == nextScale) return;
-                        ToolsPlayerPreferences.setQuickMenuScale(uiPlayer, nextScale);
-                        redrawContent();
-                    }));
-            button.setPivot(Pivot.UpperLeft);
-            button.setPosition(10 + (value - 1) * 78, 56, false);
-            button.setSize(72, 28, false);
-            quickMenu.addChild(button);
-        }
-        flexWrapper.addChild(quickMenu);
+        flexWrapper.addChild(createChoiceSettings(
+                "tc.tools.setting.quick.menu.scale", List.of("x1", "x2", "x3"),
+                ToolsPlayerPreferences.quickMenuScale(uiPlayer) - 1, index -> {
+                    ToolsPlayerPreferences.setQuickMenuScale(uiPlayer, index + 1);
+                    redrawContent();
+                }));
         OZUIElement labels = defaultSettingsContainer();
         labels.addChild(defaultSettingsLabel(t().get("tc.tools.setting.inventory.labels", uiPlayer)));
         labels.addChild(switchButtons(uiPlayer, ToolsPlayerPreferences.showInventoryShortcutLabels(uiPlayer), event -> {
@@ -75,61 +56,103 @@ public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPane
             redrawContent();
         }));
         flexWrapper.addChild(shortcuts);
+        flexWrapper.addChild(createPluginPageSizeSettings());
+        if (uiPlayer.isAdmin()) {
+            OZUIElement inspector = defaultSettingsContainer();
+            inspector.addChild(defaultSettingsLabel(t().get("tc.tools.setting.inspector", uiPlayer)));
+            inspector.addChild(switchButtons(uiPlayer, ToolsPlayerPreferences.showItemInspector(uiPlayer), event -> {
+                if (!uiPlayer.isAdmin()) return;
+                ToolsPlayerPreferences.setShowItemInspector(uiPlayer, !ToolsPlayerPreferences.showItemInspector(uiPlayer));
+                ItemInspectorPanel.refreshPreference(uiPlayer);
+                redrawContent();
+            }));
+            flexWrapper.addChild(inspector);
+        }
         flexWrapper.addChild(createLanguageSettings());
     }
 
-    private OZUIElement createLanguageSettings() {
+    private OZUIElement createChoiceSettings(String title, List<String> labels, int selected, IntConsumer onSelect) {
         OZUIElement container = defaultSettingsContainer();
-        boolean custom = ToolsPlayerPreferences.LANGUAGE_SOURCE_CUSTOM
-                .equals(ToolsPlayerPreferences.languageSource(uiPlayer));
-        container.style.height.set(180, Unit.Pixel);
-        container.addChild(defaultSettingsLabel(t().get("tc.tools.setting.language", uiPlayer)));
-
-        Dropdown source = new Dropdown(List.of(
-                new DropdownOption(ToolsPlayerPreferences.LANGUAGE_SOURCE_SYSTEM,
-                        t().get("tc.tools.language.system", uiPlayer)),
-                new DropdownOption(ToolsPlayerPreferences.LANGUAGE_SOURCE_GAME,
-                        t().get("tc.tools.language.game", uiPlayer)),
-                new DropdownOption(ToolsPlayerPreferences.LANGUAGE_SOURCE_CUSTOM,
-                        t().get("tc.tools.language.custom", uiPlayer))),
-                ToolsPlayerPreferences.languageSource(uiPlayer), selected -> {
-                    ToolsPlayerPreferences.setLanguageSource(uiPlayer, selected);
-                    redrawContent();
-                });
-        source.style.position.set(Position.Absolute);
-        source.style.left.set(10, Unit.Pixel);
-        source.style.top.set(52, Unit.Pixel);
-        source.style.width.set(92, Unit.Percent);
-
-        if (custom) {
-            UITextField language = new UITextField(ToolsPlayerPreferences.customLanguage(uiPlayer));
-            language.setPivot(Pivot.UpperLeft);
-            language.style.position.set(Position.Absolute);
-            language.style.left.set(10, Unit.Pixel);
-            language.style.top.set(88, Unit.Pixel);
-            language.style.width.set(92, Unit.Percent);
-            language.style.height.set(32, Unit.Pixel);
-            language.setFontSize(13);
-            language.setFontColor(0xF4F0E6FF);
-            language.setMaxCharacters(8);
-            language.setBackgroundColor(0x10100EE8);
-            language.setBorder(1);
-            language.setBorderColor(0x5E4A25FF);
-            synchronized (CUSTOM_LANGUAGE_INPUT_IDS) {
-                CUSTOM_LANGUAGE_INPUT_IDS.add(language.getID());
-            }
-            container.addChild(language);
+        container.addChild(defaultSettingsLabel(t().get(title, uiPlayer)));
+        for (int index = 0; index < labels.size(); index++) {
+            int option = index;
+            boolean active = option == selected;
+            AdvancedButton button = AdvancedButtonFactory.custom(new AdvancedButtonState(
+                    AdvancedBaseButton.State.DEFAULT,
+                    active ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : UITheme.color("row.border", 0x7A5D2AFF),
+                    active ? UITheme.color("switch.positiveActive", 0x1D4D2AFF) : UITheme.color("switch.positiveInactive", 0x182F20FF),
+                    active ? UITheme.color("text.accent", 0xF2C766FF) : UITheme.color("text.secondary", 0xD8D0C0FF),
+                    UITheme.color("navigation.activeBorder", 0xD7AE55FF),
+                    active ? UITheme.color("switch.positiveActiveHover", 0x286B39FF) : UITheme.color("switch.positiveInactiveHover", 0x244D30FF),
+                    labels.get(index), event -> {
+                        if (!active) onSelect.accept(option);
+                    }));
+            button.setPivot(Pivot.UpperLeft);
+            button.setPosition(10 + option * 78, 56, false);
+            button.setSize(72, 28, false);
+            container.addChild(button);
         }
-        container.addChild(source);
         return container;
     }
 
-    public static void handleTextFieldChange(PlayerUITextFieldChangeEvent event) {
-        if (event == null || event.getPlayer() == null || event.getUITextField() == null) return;
-        synchronized (CUSTOM_LANGUAGE_INPUT_IDS) {
-            if (!CUSTOM_LANGUAGE_INPUT_IDS.contains(event.getUITextField().getID())) return;
-        }
-        ToolsPlayerPreferences.setCustomLanguage(event.getPlayer(), event.getNewText());
+    private OZUIElement createPluginPageSizeSettings() {
+        return createChoiceSettings("tc.tools.setting.plugin.page.size",
+                PAGE_SIZES.stream().map(String::valueOf).toList(),
+                PAGE_SIZES.indexOf(ToolsPlayerPreferences.pluginPageSize(uiPlayer)), index -> {
+                    ToolsPlayerPreferences.setPluginPageSize(uiPlayer, PAGE_SIZES.get(index));
+                    refreshOverlay();
+                });
     }
 
+    private OZUIElement createLanguageSettings() {
+        String selected = ToolsPlayerPreferences.languageSource(uiPlayer);
+        OZUIElement container = createChoiceSettings("tc.tools.setting.language",
+                LANGUAGE_SOURCES.stream().map(source -> t().get("tc.tools.language." + source, uiPlayer)).toList(),
+                LANGUAGE_SOURCES.indexOf(selected), index -> {
+                    ToolsPlayerPreferences.setLanguageSource(uiPlayer, LANGUAGE_SOURCES.get(index));
+                    refreshOverlay();
+                });
+        if (ToolsPlayerPreferences.LANGUAGE_SOURCE_CUSTOM.equals(selected)) {
+            container.style.height.set(130, Unit.Pixel);
+            UITextField language = new CustomLanguageField(uiPlayer);
+            language.setPivot(Pivot.UpperLeft);
+            language.setPosition(10, 90, false);
+            language.style.width.set(92, Unit.Percent);
+            language.style.height.set(30, Unit.Pixel);
+            language.setFontSize(13);
+            language.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
+            language.setMaxCharacters(8);
+            language.setBackgroundColor(UITheme.color("input.background", 0x10100EE8));
+            language.setBorder(1);
+            language.setBorderColor(UITheme.color("separator.secondary", 0x5E4A25FF));
+            container.addChild(language);
+        }
+        return container;
+    }
+
+    private void refreshOverlay() {
+        if (uiPlayer.getAttribute("tools.ui.overlay") instanceof PlayerPluginSettingsOverlay overlay) {
+            overlay.updateUI();
+        } else {
+            redrawContent();
+        }
+    }
+
+    public static void handleTextFieldChange(PlayerUITextFieldChangeEvent event) {
+        if (event == null || !(event.getUITextField() instanceof CustomLanguageField field)) return;
+        Player player = event.getPlayer();
+        if (player != null && player.getDbID() == field.ownerId
+                && ToolsPlayerPreferences.LANGUAGE_SOURCE_CUSTOM.equals(ToolsPlayerPreferences.languageSource(player))) {
+            ToolsPlayerPreferences.setCustomLanguage(player, event.getNewText());
+        }
+    }
+
+    private static final class CustomLanguageField extends UITextField {
+        private final int ownerId;
+
+        private CustomLanguageField(Player player) {
+            super(ToolsPlayerPreferences.customLanguage(player));
+            ownerId = player.getDbID();
+        }
+    }
 }

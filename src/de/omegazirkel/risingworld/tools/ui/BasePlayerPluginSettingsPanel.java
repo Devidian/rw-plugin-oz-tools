@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import de.omegazirkel.risingworld.OZTools;
 import de.omegazirkel.risingworld.tools.I18n;
 import de.omegazirkel.risingworld.tools.ToolsPlayerPreferences;
@@ -51,7 +52,7 @@ public abstract class BasePlayerPluginSettingsPanel extends OZUIElement {
         titleLabel.style.height.set(32, Unit.Pixel);
         titleLabel.setFont(Font.DefaultBold);
         titleLabel.setFontSize(22);
-        titleLabel.setFontColor(0xF4F0E6FF);
+        titleLabel.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         titleLabel.setTextAlign(TextAnchor.MiddleLeft);
         this.addChild(titleLabel);
         // add description label
@@ -63,7 +64,7 @@ public abstract class BasePlayerPluginSettingsPanel extends OZUIElement {
         descLabel.style.height.set(24, Unit.Pixel);
         descLabel.setFont(Font.Default);
         descLabel.setFontSize(14);
-        descLabel.setFontColor(0xC8C0B2FF);
+        descLabel.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         descLabel.setTextAlign(TextAnchor.MiddleLeft);
         this.addChild(descLabel);
         // add content
@@ -73,7 +74,7 @@ public abstract class BasePlayerPluginSettingsPanel extends OZUIElement {
         content.style.top.set(48, Unit.Pixel);
         content.setSize(92, 68, true);
         content.style.borderTopWidth.set(1);
-        content.style.borderTopColor.set(0x6A5228FF);
+        content.style.borderTopColor.set(UITheme.color("separator.primary", 0x6A5228FF));
         this.addChild(content);
 
     }
@@ -117,11 +118,11 @@ public abstract class BasePlayerPluginSettingsPanel extends OZUIElement {
         element.style.minWidth.set(240, Unit.Pixel);
         element.style.height.set(96, Unit.Pixel);
         element.style.display.set(DisplayStyle.Flex);
-        element.setBackgroundColor(0x181713D8);
+        element.setBackgroundColor(UITheme.color("row.background", 0x181713D8));
         element.setMargin(8);
         element.setPadding(10);
         element.setBorder(1);
-        element.setBorderColor(0x7A5D2AFF);
+        element.setBorderColor(UITheme.color("row.border", 0x7A5D2AFF));
         return element;
     }
 
@@ -133,7 +134,7 @@ public abstract class BasePlayerPluginSettingsPanel extends OZUIElement {
         label.style.height.set(62, Unit.Pixel);
         label.setFontSize(13);
         label.setFont(Font.DefaultBold);
-        label.setFontColor(0xF4F0E6FF);
+        label.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         label.setTextAlign(TextAnchor.UpperLeft);
         label.setTextWrap(true);
         return label;
@@ -158,7 +159,7 @@ public abstract class BasePlayerPluginSettingsPanel extends OZUIElement {
         buttonContainer.style.paddingRight.set(10);
         buttonContainer.style.paddingTop.set(4);
         buttonContainer.style.paddingBottom.set(6);
-        buttonContainer.style.borderTopColor.set(0x5E4A25FF);
+        buttonContainer.style.borderTopColor.set(UITheme.color("separator.secondary", 0x5E4A25FF));
         buttonContainer.style.borderTopWidth.set(1);
         buttonContainer.style.display.set(DisplayStyle.Flex);
         buttonContainer.style.flexDirection.set(FlexDirection.Row);
@@ -166,13 +167,13 @@ public abstract class BasePlayerPluginSettingsPanel extends OZUIElement {
         buttonContainer.style.justifyContent.set(Justify.Center);
         // buttons
         AdvancedButton buttonA = AdvancedButtonFactory.custom(new AdvancedButtonState(
-                AdvancedBaseButton.State.DEFAULT, 0x7A5D2AFF,
-                isEnabled ? 0x2C1717FF : 0x5A2424FF, isEnabled ? 0xD8D0C0FF : 0xF2C766FF,
-                0xD7AE55FF, isEnabled ? 0x482020FF : 0x743030FF, labelA, onSwitch));
+                AdvancedBaseButton.State.DEFAULT, UITheme.color("row.border", 0x7A5D2AFF),
+                isEnabled ? UITheme.color("switch.negativeInactive", 0x2C1717FF) : UITheme.color("switch.negativeActive", 0x5A2424FF), isEnabled ? UITheme.color("text.secondary", 0xD8D0C0FF) : UITheme.color("text.accent", 0xF2C766FF),
+                UITheme.color("text.warning", 0xD7AE55FF), isEnabled ? UITheme.color("switch.negativeInactiveHover", 0x482020FF) : UITheme.color("switch.negativeActiveHover", 0x743030FF), labelA, onSwitch));
         AdvancedButton buttonB = AdvancedButtonFactory.custom(new AdvancedButtonState(
-                AdvancedBaseButton.State.DEFAULT, 0x7A5D2AFF,
-                isEnabled ? 0x1D4D2AFF : 0x182F20FF, isEnabled ? 0xF2C766FF : 0xD8D0C0FF,
-                0xD7AE55FF, isEnabled ? 0x286B39FF : 0x244D30FF, labelB, onSwitch));
+                AdvancedBaseButton.State.DEFAULT, UITheme.color("row.border", 0x7A5D2AFF),
+                isEnabled ? UITheme.color("switch.positiveActive", 0x1D4D2AFF) : UITheme.color("switch.positiveInactive", 0x182F20FF), isEnabled ? UITheme.color("text.accent", 0xF2C766FF) : UITheme.color("text.secondary", 0xD8D0C0FF),
+                UITheme.color("text.warning", 0xD7AE55FF), isEnabled ? UITheme.color("switch.positiveActiveHover", 0x286B39FF) : UITheme.color("switch.positiveInactiveHover", 0x244D30FF), labelB, onSwitch));
         buttonA.setPivot(Pivot.UpperLeft);
         buttonB.setPivot(Pivot.UpperLeft);
         buttonA.setSize(82, 28, false);

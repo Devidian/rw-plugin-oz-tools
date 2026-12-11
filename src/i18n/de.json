@@ -1,5 +1,42 @@
 {
   "tc": {
+    "itemInspector": {
+      "title": "Gegenstandsinspektor",
+      "drop": "Gegenstand hier ablegen",
+      "stale": "Gegenstand erneut auswählen",
+      "inspect": "Inspizieren",
+      "unavailable": "Nicht verfügbar",
+      "name": "Interner Name",
+      "localizedName": "Anzeigename",
+      "typeId": "Typ-ID",
+      "variant": "Variante",
+      "status": "Status",
+      "value": "Wert",
+      "modifier": "Modifikator",
+      "durability": "Haltbarkeit",
+      "stack": "Stapelgröße",
+      "maxStack": "Maximale Stapelgröße",
+      "slot": "Inventarplatz",
+      "slotType": "Platztyp",
+      "constructionId": "Bauteil-ID",
+      "constructionName": "Bauteilname",
+      "color": "Farbe",
+      "size": "Abmessungen",
+      "infoId": "Info-ID",
+      "objectId": "Objekt-ID",
+      "objectName": "Objektname",
+      "clothingId": "Kleidungs-ID",
+      "clothingName": "Kleidungsname",
+      "blueprintId": "Blaupausen-ID",
+      "blueprintName": "Blaupausenname",
+      "creatorName": "Ersteller",
+      "creatorUid": "Ersteller-UID",
+      "created": "Erstellungszeitstempel",
+      "constructions": "Bauelemente",
+      "plants": "Pflanzen",
+      "objects": "Objekte",
+      "total": "Elemente insgesamt"
+    },
     "privacy": {
       "erasure": {
         "title": "Spielerdaten löschen",
@@ -61,7 +98,8 @@
     },
     "plugin": {
       "external": {
-        "github": "PH_PLUGIN_NAME ist ein externes Plugin. Seine Release-Hinweise stehen im Reiter Release-Hinweise. Updates im Spiel benötigen ein freigegebenes externes Repository und eine GitHub-Release-URL in plugin.yml (website).",
+        "catalog": "PH_PLUGIN_NAME ist im externen Katalog verfügbar. Admins können das Plugin im Spiel installieren und aktualisieren.",
+        "github": "PH_PLUGIN_NAME ist ein externes Plugin. Die Release-Hinweise und Update-Aktionen verwenden das in plugin.yml (website) hinterlegte GitHub-Repository.",
         "no": {
           "github": "PH_PLUGIN_NAME ist ein externes Plugin. Updates im Spiel sind nicht verfügbar, weil plugin.yml (website) keine gültige GitHub-Release-URL enthält."
         }
@@ -91,7 +129,15 @@
           "failed": "PH_SETTING_KEY konnte nicht gespeichert werden."
         },
         "saved": "PH_SETTING_KEY gespeichert und Einstellungen neu geladen.",
-        "title": "PluginSettings für PH_PLUGIN_NAME"
+        "text": {
+          "counter": "PH_COUNT / PH_LIMIT",
+          "edit": "Bearbeiten",
+          "incomplete": "Das Spiel hat den gespeicherten Wert nicht vollständig zurückgegeben. Bearbeite diesen Wert in der Einstellungsdatei.",
+          "tooLong": "Dieser Wert überschreitet das Limit von PH_LIMIT Zeichen.",
+          "storedTooLong": "Der gespeicherte Wert hat PH_COUNT Zeichen. Der Editor im Spiel unterstützt bis zu PH_LIMIT. Bearbeite diesen Wert in der Einstellungsdatei.",
+          "unconfirmed": "Der Editor konnte den geänderten Wert nicht bestätigen. Die Einstellung wurde nicht gespeichert."
+        },
+        "title": "Plugin-Einstellungen für PH_PLUGIN_NAME"
       },
       "update": {
         "windows": {
@@ -170,15 +216,13 @@
       "title": "Plugin Einstellungen für PH_PLUGIN_NAME"
     },
     "setting": {
+      "appearance": {"label": "Erscheinungsbild"},
+      "ui": {"theme": {"label": "UI-Theme", "desc": "Wähle ein Theme aus dem Themes-Verzeichnis von OZ Tools. Öffne die Oberfläche erneut, um das gewählte Theme zu sehen."}},
       "externaldata": { "label": "Externe Datenverbindungen", "desc": "Verbindungen der OZ-Plugins zu externen Diensten." },
       "web_usewebsockets": { "label": "WebSockets verwenden", "desc": "Erlaubt OZ-Plugins Verbindungen zu externen WebSocket-Diensten." },
       "web_allowroutes": { "label": "Plugin-Webrouten bereitstellen", "desc": "Erlaubt OZ-Plugin-Routen auf dem Webserver des Spiels. Einzelne Routeneinstellungen gelten weiterhin." },
       "privacy_rejectaction": { "label": "Bei abgelehnter Freigabe", "desc": "Spieler dürfen weiter spielen. Optional erscheint bei jeder Anmeldung ein Warnhinweis.", "option": { "allow": "Erlauben", "warn": "Warnen" } },
       "allowwindowsupdate": { "label": "Windows-Updates erlauben", "desc": "Erlaubt Plugin-Updates auf Windows-Servern, wenn Dateien nicht gesperrt sind." },
-      "allowexternalpluginrepositories": {
-        "desc": "Erlaubt kompatible öffentliche GitHub-Repositories außerhalb von OZ.",
-        "label": "Externe Repositories erlauben"
-      },
       "automaticpluginupdatecheck": {
         "desc": "Prüft öffentliche GitHub-Releases nach dem Serverstart.",
         "label": "Automatische Update-Prüfung"
@@ -231,7 +275,7 @@
     "tab": {
       "data": "Gespeicherte Daten",
       "plugin": {
-        "settings": "PluginSettings"
+        "settings": "Plugin-Einstellungen"
       },
       "release": {
         "notes": "Release-Hinweise"
@@ -240,7 +284,18 @@
         "data": "Externe Datenverarbeitung",
         "notes": "Hinweise"
       },
-      "settings": "Einstellungen"
+      "catalog": {
+        "refresh": "Katalog aktualisieren",
+        "refreshed": "Plugin-Katalog aktualisiert.",
+        "refreshFailed": "Der Plugin-Katalog konnte nicht aktualisiert werden. Der bisherige Katalog bleibt verfügbar.",
+        "adminOnly": "PH_ACTION (nur Admin)",
+        "oz": "OZ-Katalog",
+        "others": "Andere",
+        "previous": "Vorherige Seite",
+        "next": "Nächste Seite",
+        "empty": "In dieser Kategorie gibt es keine Plugins."
+      },
+      "settings": "Spieler-Einstellungen"
     },
     "tools": {
       "icon": {
@@ -256,11 +311,13 @@
         }
       },
       "language": {
-        "custom": "Eigene Sprache",
-        "game": "Spielsprache",
-        "system": "Systemsprache"
+        "custom": "Eigene",
+        "game": "Spiel",
+        "system": "System"
       },
       "setting": {
+        "inspector": "Inspektor anzeigen",
+        "plugin": {"page": {"size": "Plugins pro Seite"}},
         "icon": {
           "style": {
             "global": "Globaler Icon-Stil"

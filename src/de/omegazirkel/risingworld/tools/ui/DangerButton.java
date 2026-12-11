@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import net.risingworld.api.callbacks.Callback;
 import net.risingworld.api.events.player.ui.PlayerUIElementClickEvent;
 
@@ -8,10 +9,10 @@ public class DangerButton extends BaseButton {
     public DangerButton(String text, Callback<PlayerUIElementClickEvent> callback) {
         super(text, callback);
 
-        setBackgroundColor(0.8f, 0.2f, 0.2f, 1f);
-        setBorderColor(0f, 0f, 0f, 0.5f);
+        setBackgroundColor(UITheme.color("button.negative.background", 0xCC3333FF));
+        setBorderColor(UITheme.color("button.legacy.confirmationBorder", 0x0000007F));
         setBorder(1);
-        setHoverBackgroundColor(0xDD4444FF);
+        setHoverBackgroundColor(UITheme.color("button.negative.hoverBackground", 0xDD4444FF));
     }
 }
 

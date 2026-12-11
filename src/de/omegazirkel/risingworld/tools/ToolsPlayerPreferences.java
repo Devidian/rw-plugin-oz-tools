@@ -17,7 +17,52 @@ public final class ToolsPlayerPreferences {
     public static final String LANGUAGE_SOURCE_GAME = "game";
     public static final String LANGUAGE_SOURCE_CUSTOM = "custom";
 
+    private static final String PLUGIN_PAGE_SIZE = "oztools.pluginManager.pageSize";
+    private static final String SHOW_ITEM_INSPECTOR = "oztools.itemInspector.visible";
+    public static final int DEFAULT_PLUGIN_PAGE_SIZE = 15;
+
     private ToolsPlayerPreferences() {
+    }
+
+    public static int pluginPageSize(Player player) {
+        PlayerSettings settings = de.omegazirkel.risingworld.OZTools.playerSettings();
+        if (player == null || settings == null) return DEFAULT_PLUGIN_PAGE_SIZE;
+        try {
+            return normalizePluginPageSize(settings.getInt(player.getDbID(), PLUGIN_PAGE_SIZE)
+                    .orElse(DEFAULT_PLUGIN_PAGE_SIZE));
+        } catch (RuntimeException ex) {
+            de.omegazirkel.risingworld.OZTools.logger().warn("Failed to read plugin page size: " + ex.getMessage());
+            return DEFAULT_PLUGIN_PAGE_SIZE;
+        }
+    }
+
+    public static void setPluginPageSize(Player player, int size) {
+        PlayerSettings settings = de.omegazirkel.risingworld.OZTools.playerSettings();
+        if (player != null && settings != null) {
+            settings.setInt(player.getDbID(), PLUGIN_PAGE_SIZE, normalizePluginPageSize(size));
+        }
+    }
+
+    static int normalizePluginPageSize(int size) {
+        return size == 5 || size == 10 ? size : DEFAULT_PLUGIN_PAGE_SIZE;
+    }
+
+    public static boolean showItemInspector(Player player) {
+        PlayerSettings settings = de.omegazirkel.risingworld.OZTools.playerSettings();
+        if (player == null || !player.isAdmin() || settings == null) return false;
+        try {
+            return settings.getBoolean(player.getDbID(), SHOW_ITEM_INSPECTOR).orElse(false);
+        } catch (RuntimeException ex) {
+            de.omegazirkel.risingworld.OZTools.logger().warn("Failed to read inspector preference: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    public static void setShowItemInspector(Player player, boolean visible) {
+        PlayerSettings settings = de.omegazirkel.risingworld.OZTools.playerSettings();
+        if (player != null && player.isAdmin() && settings != null) {
+            settings.setBoolean(player.getDbID(), SHOW_ITEM_INSPECTOR, visible);
+        }
     }
 
     public static int quickMenuScale(Player player) {

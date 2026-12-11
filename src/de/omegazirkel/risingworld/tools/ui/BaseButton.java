@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import net.risingworld.api.callbacks.Callback;
 import net.risingworld.api.events.player.ui.PlayerUIElementClickEvent;
 import net.risingworld.api.ui.UILabel;
@@ -27,18 +28,19 @@ public abstract class BaseButton extends OZUIElement {
         label.setPivot(Pivot.MiddleCenter);
         label.setPosition(50f, 50f, true);
         label.setTextAlign(TextAnchor.MiddleCenter);
+        label.setFontColor(UITheme.color("button.legacy.text", 0xFFFFFFFF));
         addChild(label);
         setupDefaultStyles();
     }
 
     protected void setupDefaultStyles() {
         // normal
-        setBackgroundColor(0x444444FF);
+        setBackgroundColor(UITheme.color("button.legacy.background", 0x444444FF));
         setBorder(1);
-        setBorderColor(0x00000088);
+        setBorderColor(UITheme.color("button.legacy.border", 0x00000088));
         // hover
-        setHoverBackgroundColor(0x555555FF);
-        setHoverBorderColor(0x000000AA);
+        setHoverBackgroundColor(UITheme.color("button.legacy.hoverBackground", 0x555555FF));
+        setHoverBorderColor(UITheme.color("button.legacy.hoverBorder", 0x000000AA));
         setHoverBorderWidth(1);
     }
 

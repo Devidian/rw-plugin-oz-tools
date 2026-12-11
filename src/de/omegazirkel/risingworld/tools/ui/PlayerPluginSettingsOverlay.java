@@ -1,6 +1,10 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -10,8 +14,8 @@ import java.time.format.DateTimeFormatter;
 
 import de.omegazirkel.risingworld.OZTools;
 import de.omegazirkel.risingworld.tools.I18n;
-import de.omegazirkel.risingworld.tools.PluginSettings;
 import de.omegazirkel.risingworld.tools.PluginUpdateService;
+import de.omegazirkel.risingworld.tools.ToolsPlayerPreferences;
 import de.omegazirkel.risingworld.tools.settings.PlayerPluginAdminSettings;
 import net.risingworld.api.Server;
 import net.risingworld.api.objects.Player;
@@ -41,12 +45,30 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
     private static final PluginUiRegistry<PlayerPluginData> playerPluginData = new PluginUiRegistry<>();
     private static final PluginUiRegistry<PlayerPluginAdminSettings> playerPluginAdminSettings = new PluginUiRegistry<>();
 
+    private enum Category { OZ, OTHERS }
+
+    static final float PANEL_WIDTH = 90f;
+    static final float SIDEBAR_WIDTH = 17.6f;
+    private static final float SIDEBAR_SHARE = 100f * SIDEBAR_WIDTH / PANEL_WIDTH;
+    private static final float NAV_LIST_TOP = 5f;
+    private static final float PAGE_CONTROL_HEIGHT = 4.5f;
+    private static final float FOOTER_BUTTON_HEIGHT = 4.5f;
+    private static final float CLOSE_BUTTON_HEIGHT = 4f;
+    private static final float CLOSE_BUTTON_TOP = 100f - CLOSE_BUTTON_HEIGHT;
+    private static final float UPDATE_CHECK_TOP = CLOSE_BUTTON_TOP - FOOTER_BUTTON_HEIGHT;
+    private static final float UPDATE_ALL_TOP = UPDATE_CHECK_TOP - FOOTER_BUTTON_HEIGHT;
+    private static final float NAV_LIST_BOTTOM = UPDATE_ALL_TOP - PAGE_CONTROL_HEIGHT;
+
     private UIElement navSidebar;
-    private UIScrollView navList;
+    private UIElement navList;
     private UIElement tabBar;
     private UIElement content;
     private PluginUiRegistry.Entry<?> displayedEntry;
 
+    private final Map<Category, String> categorySelections = new EnumMap<>(Category.class);
+    private Category category = Category.OZ;
+    private int page;
+    private int previousPageSize;
     private String selectedPlugin;
     private String selectedTab = TAB_SETTINGS;
 
@@ -56,36 +78,31 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         // Main container
         UIElement containerPanel = new UIElement();
         containerPanel.setPivot(Pivot.MiddleCenter);
-        containerPanel.setSize(80, 78, true);
-        containerPanel.setPosition(50, 50, true);
-        containerPanel.setBackgroundColor(0x10100EE8);
-        containerPanel.setBorderColor(0xB8913CFF);
+        containerPanel.setSize(PANEL_WIDTH, 78, true);
+        containerPanel.setPosition(50, 52, true);
+        UITheme.applyBackground(containerPanel, "navigation.panelBackground", 0x10100EE8);
+        containerPanel.setBorderColor(UITheme.color("navigation.containerBorder", 0xB8913CFF));
         containerPanel.setBorder(1);
         this.addChild(containerPanel);
 
         // navigation bar
         this.navSidebar = new UIElement();
         this.navSidebar.setPivot(Pivot.UpperLeft);
-        this.navSidebar.setSize(22, 100, true);
-        this.navSidebar.style.paddingTop.set(8);
-        this.navSidebar.style.paddingLeft.set(8);
-        this.navSidebar.style.paddingRight.set(8);
+        this.navSidebar.setSize(SIDEBAR_SHARE, 100, true);
         this.navSidebar.style.borderRightWidth.set(1);
-        this.navSidebar.style.borderRightColor.set(0x8A6A2DFF);
+        this.navSidebar.style.borderRightColor.set(UITheme.color("button.primary.border", 0x8A6A2DFF));
         containerPanel.addChild(this.navSidebar);
 
-        this.navList = new UIScrollView(ScrollViewMode.Vertical);
+        this.navList = new UIElement();
         this.navList.setPivot(Pivot.UpperLeft);
-        this.navList.style.position.set(Position.Absolute);
-        this.navList.setSize(100, 86, true);
-        this.navList.style.maxHeight.set(660, Unit.Pixel);
-        this.navSidebar.addChild(this.navList);
+        this.navList.setPosition(2, NAV_LIST_TOP, true);
+        this.navList.setSize(96, NAV_LIST_BOTTOM - NAV_LIST_TOP, true);
 
         // content panel
         UIElement contentPanel = new UIElement();
         contentPanel.setPivot(Pivot.UpperLeft);
-        contentPanel.setPosition(22, 0, true);
-        contentPanel.setSize(78, 100, true);
+        contentPanel.setPosition(SIDEBAR_SHARE, 0, true);
+        contentPanel.setSize(100 - SIDEBAR_SHARE, 100, true);
         containerPanel.addChild(contentPanel);
 
         this.tabBar = new UIElement();
@@ -102,19 +119,34 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         this.content.setSize(100, 92, true);
         contentPanel.addChild(this.content);
 
-        selectedPlugin = firstPluginLabel();
         updateUI();
     }
 
     public void updateUI() {
-        // 1. clear navigation bar
         navSidebar.removeAllChilds();
         navList.removeAllChilds();
         navSidebar.addChild(navList);
         tabBar.removeAllChilds();
-        if (selectedPlugin == null || !pluginLabels().contains(selectedPlugin)) {
-            selectedPlugin = firstPluginLabel();
+
+        List<String> labels = categoryLabels(category);
+        int pageSize = ToolsPlayerPreferences.pluginPageSize(uiPlayer);
+        int total = pageCount(labels.size(), pageSize);
+        if (previousPageSize != pageSize && selectedPlugin != null && labels.contains(selectedPlugin)) {
+            page = labels.indexOf(selectedPlugin) / pageSize;
         }
+        previousPageSize = pageSize;
+        page = Math.clamp(page, 0, total - 1);
+        int start = page * pageSize;
+        List<String> visible = labels.subList(start, Math.min(start + pageSize, labels.size()));
+        if (selectedPlugin == null || !visible.contains(selectedPlugin)) {
+            selectedPlugin = visible.isEmpty() ? null : visible.getFirst();
+            selectedTab = TAB_SETTINGS;
+        }
+        if (selectedPlugin != null) categorySelections.put(category, selectedPlugin);
+
+        addCategory(Category.OZ, 0, "tc.tab.catalog.oz");
+        addCategory(Category.OTHERS, 50, "tc.tab.catalog.others");
+        addPagination(total);
         if (TAB_PLUGIN_SETTINGS.equals(selectedTab) && !canShowPluginSettingsTab(selectedPlugin)) {
             selectedTab = TAB_SETTINGS;
         }
@@ -123,50 +155,49 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         }
         if (TAB_RELEASE_NOTES.equals(selectedTab) && !canShowReleaseNotesTab(selectedPlugin)) selectedTab = TAB_SETTINGS;
         if (TAB_EXTERNAL_NOTES.equals(selectedTab) && !isExternalPlugin(selectedPlugin)) selectedTab = TAB_SETTINGS;
-        if (isExternalPlugin(selectedPlugin) && (TAB_SETTINGS.equals(selectedTab) || TAB_DATA.equals(selectedTab)
-                || TAB_PLUGIN_SETTINGS.equals(selectedTab))) selectedTab = TAB_EXTERNAL_NOTES;
+        if (TAB_SETTINGS.equals(selectedTab) && isExternalOnly(selectedPlugin)) {
+            selectedTab = canShowReleaseNotesTab(selectedPlugin) ? TAB_RELEASE_NOTES : TAB_EXTERNAL_NOTES;
+        }
         // fill navigation bar for every playerPluginSettings
         int navIndex = 0;
-        for (String pluginLabel : pluginLabels()) {
+        float rowHeight = 100f / ToolsPlayerPreferences.DEFAULT_PLUGIN_PAGE_SIZE;
+        for (String pluginLabel : visible) {
             AdvancedButton navButton = AdvancedButtonFactory.custom(new AdvancedButtonState(
                     AdvancedBaseButton.State.DEFAULT,
-                    pluginLabel.equals(selectedPlugin) ? 0xD7AE55FF : 0x5E4A25FF,
-                    pluginLabel.equals(selectedPlugin) ? 0x3A2D18D8 : 0x181713C8,
-                    0xF4F0E6FF, 0xD7AE55FF, 0x2A2419E8, "", null));
+                    pluginLabel.equals(selectedPlugin) ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : UITheme.color("separator.secondary", 0x5E4A25FF),
+                    pluginLabel.equals(selectedPlugin) ? UITheme.color("navigation.activeBackground", 0x3A2D18D8) : UITheme.color("navigation.background", 0x181713C8),
+                    UITheme.color("text.primary", 0xF4F0E6FF), UITheme.color("navigation.activeBorder", 0xD7AE55FF), UITheme.color("navigation.hover", 0x2A2419E8), "", null));
             navButton.setPivot(Pivot.UpperLeft);
-            navButton.setPosition(0, navIndex++ * 44, false);
-            navButton.style.width.set(96, Unit.Percent);
-            navButton.style.height.set(38, Unit.Pixel);
-            navButton.setBackgroundColor(pluginLabel.equals(selectedPlugin) ? 0x3A2D18D8 : 0x181713C8);
-            navButton.setHoverBackgroundColor(0x2A2419E8);
+            navButton.setPosition(0, navIndex++ * rowHeight + rowHeight * 0.06f, true);
+            navButton.setSize(100, rowHeight * 0.86f, true);
+            navButton.setBackgroundColor(pluginLabel.equals(selectedPlugin) ? UITheme.color("navigation.activeBackground", 0x3A2D18D8) : UITheme.color("navigation.background", 0x181713C8));
+            navButton.setHoverBackgroundColor(UITheme.color("navigation.hover", 0x2A2419E8));
             navButton.setPadding(8);
-            navButton.style.marginTop.set(3);
-            navButton.style.marginBottom.set(3);
             navButton.setBorder(1);
-            navButton.setBorderColor(pluginLabel.equals(selectedPlugin) ? 0xD7AE55FF : 0x5E4A25FF);
-            navButton.setHoverBorderColor(0xD7AE55FF);
+            navButton.setBorderColor(pluginLabel.equals(selectedPlugin) ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : UITheme.color("separator.secondary", 0x5E4A25FF));
+            navButton.setHoverBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
             navButton.style.borderBottomWidth.set(1);
-            navButton.style.borderBottomColor.set(0x5E4A25FF);
+            navButton.style.borderBottomColor.set(UITheme.color("separator.secondary", 0x5E4A25FF));
             UILabel btnLabel = new UILabel(pluginLabel);
             btnLabel.setPivot(Pivot.MiddleLeft);
             btnLabel.setPosition(8, 50, true);
-            btnLabel.setSize(60, 24, true);
+            btnLabel.setSize(62, 100, true);
             btnLabel.setFontSize(13);
-            btnLabel.setFontColor(0xF4F0E6FF);
+            btnLabel.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
             btnLabel.setTextAlign(TextAnchor.MiddleLeft);
             UILabel versionLabel = new UILabel(formatVersion(pluginLabel));
             versionLabel.setPivot(Pivot.MiddleRight);
             versionLabel.setPosition(96, 50, true);
-            versionLabel.setSize(32, 22, true);
+            versionLabel.setSize(26, 100, true);
             versionLabel.setFontSize(12);
             versionLabel.setFontColor(versionColor(pluginLabel));
             versionLabel.setTextAlign(TextAnchor.MiddleRight);
             navButton.setClickAction(event -> {
                 selectedPlugin = pluginLabel;
-                if (isExternalPlugin(pluginLabel)) {
-                    selectedTab = TAB_EXTERNAL_NOTES;
-                } else if (!playerPluginSettings.containsKey(pluginLabel) && canShowReleaseNotesTab(pluginLabel)) {
+                if (!playerPluginSettings.containsKey(pluginLabel) && canShowReleaseNotesTab(pluginLabel)) {
                     selectedTab = TAB_RELEASE_NOTES;
+                } else {
+                    selectedTab = TAB_SETTINGS;
                 }
                 updateUI();
             });
@@ -174,89 +205,47 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
             navButton.addChild(versionLabel);
             navList.addChild(navButton);
         }
-        if (uiPlayer.isAdmin()) {
-            List<String> pendingUpdates = pendingUpdates();
-            if (pendingUpdates.size() >= 2) {
-                AdvancedButton updateAllButton = AdvancedButtonFactory.danger(t().get("tc.plugin.update.all.action", uiPlayer), event ->
-                        showAllUpdatesConfirmation(pendingUpdates));
-                updateAllButton.setPivot(Pivot.LowerLeft);
-                updateAllButton.style.position.set(Position.Absolute);
-                updateAllButton.style.left.set(0, Unit.Pixel);
-                updateAllButton.style.width.set(100, Unit.Percent);
-                updateAllButton.style.height.set(38, Unit.Pixel);
-                updateAllButton.setPosition(0, 91.2f, true);
-                updateAllButton.setBackgroundColor(0x7A3018E8);
-                updateAllButton.setHoverBackgroundColor(0xA84722FF);
-                updateAllButton.setBorder(1);
-                updateAllButton.setBorderColor(0xD7AE55FF);
-                updateAllButton.setHoverBorderColor(0xF2C766FF);
-                navSidebar.addChild(updateAllButton);
-            }
-            AdvancedButton checkUpdatesButton = AdvancedButtonFactory.defaultButton(t().get("tc.plugin.update.check.action", uiPlayer),
-                    event -> OZTools.checkPluginUpdates(uiPlayer, this::updateUI));
-            checkUpdatesButton.setPivot(Pivot.LowerLeft);
-            checkUpdatesButton.style.position.set(Position.Absolute);
-            checkUpdatesButton.style.left.set(0, Unit.Pixel);
-            checkUpdatesButton.style.width.set(100, Unit.Percent);
-            checkUpdatesButton.style.height.set(38, Unit.Pixel);
-            // Relative vertical positions keep the footer usable even though this
-            // UI implementation ignores CSS bottom offsets for overlay children.
-            checkUpdatesButton.setPosition(0, 95.7f, true);
-            checkUpdatesButton.setBackgroundColor(0x201B13D8);
-            checkUpdatesButton.setHoverBackgroundColor(0x342915E8);
-            checkUpdatesButton.setBorder(1);
-            checkUpdatesButton.setBorderColor(0x8A6A2DFF);
-            checkUpdatesButton.setHoverBorderColor(0xD7AE55FF);
-            navSidebar.addChild(checkUpdatesButton);
-        }
-        // add close button at the bottom
-        AdvancedButton closeButton = AdvancedButtonFactory.defaultButton("", event -> close());
-        closeButton.setPivot(Pivot.LowerLeft);
-        closeButton.style.position.set(Position.Absolute);
-        closeButton.style.left.set(0, Unit.Pixel);
-        closeButton.style.width.set(100, Unit.Percent);
-        closeButton.style.height.set(38, Unit.Pixel);
-        closeButton.setPosition(0, 100, true);
-        closeButton.setBackgroundColor(0x201B13D8);
-        closeButton.setHoverBackgroundColor(0x342915E8);
-        closeButton.setBorder(1);
-        closeButton.setBorderColor(0x8A6A2DFF);
-        closeButton.setHoverBorderColor(0xD7AE55FF);
-        String closeText = t().get("tc.btn.close", uiPlayer);
-        closeButton.setTextTooltip(closeText);
-        UILabel btnLabel = new UILabel(closeText);
-        btnLabel.setPivot(Pivot.MiddleCenter);
-        btnLabel.setPosition(50, 50, true);
-        btnLabel.setFontColor(0xF4F0E6FF);
-        btnLabel.setTextAlign(TextAnchor.MiddleCenter);
-        closeButton.addChild(btnLabel);
-        navSidebar.addChild(closeButton);
+        addNavigationFooter();
 
-        int tabPosition = 0;
-        if (isExternalPlugin(selectedPlugin)) {
-            addTabButton(TAB_EXTERNAL_NOTES, t().get("tc.tab.external.notes", uiPlayer), tabPosition);
-            tabPosition += 150;
-        } else {
-            addTabButton(TAB_SETTINGS, t().get("tc.tab.settings", uiPlayer), tabPosition);
-            tabPosition += 150;
-            addTabButton(TAB_DATA, t().get("tc.tab.data", uiPlayer), tabPosition);
-            tabPosition += 150;
-        }
-        if (canShowReleaseNotesTab(selectedPlugin)) {
-            addTabButton(TAB_RELEASE_NOTES, t().get("tc.tab.release.notes", uiPlayer), tabPosition);
-            tabPosition += 150;
-        }
-        if (canShowPluginSettingsTab(selectedPlugin)) {
-            addTabButton(TAB_PLUGIN_SETTINGS, t().get("tc.tab.plugin.settings", uiPlayer), tabPosition);
-            tabPosition += 150;
-        }
-        if (OZTools.name.equals(selectedPlugin)) {
-            addTabButton(TAB_EXTERNAL_DATA, t().get("tc.tab.external.data", uiPlayer), tabPosition, 195);
-        }
-
-        // clear content
         content.removeAllChilds();
         displayedEntry = null;
+        if (selectedPlugin == null) {
+            content.addChild(centeredMessage(t().get("tc.tab.catalog.empty", uiPlayer)));
+            return;
+        }
+
+        List<String> tabs = new ArrayList<>();
+        if (isExternalPlugin(selectedPlugin)) tabs.add(TAB_EXTERNAL_NOTES);
+        if (!isExternalOnly(selectedPlugin)) {
+            tabs.add(TAB_SETTINGS);
+            tabs.add(TAB_DATA);
+        }
+        if (canShowReleaseNotesTab(selectedPlugin)) tabs.add(TAB_RELEASE_NOTES);
+        if (canShowPluginSettingsTab(selectedPlugin)) tabs.add(TAB_PLUGIN_SETTINGS);
+        if (OZTools.name.equals(selectedPlugin)) tabs.add(TAB_EXTERNAL_DATA);
+        if (!tabs.contains(selectedTab)) selectedTab = tabs.getFirst();
+
+        float step = Math.min(20f, 100f / tabs.size());
+        for (int i = 0; i < tabs.size(); i++) {
+            String tab = tabs.get(i);
+            String key = switch (tab) {
+                case TAB_SETTINGS -> "tc.tab.settings";
+                case TAB_DATA -> "tc.tab.data";
+                case TAB_RELEASE_NOTES -> "tc.tab.release.notes";
+                case TAB_PLUGIN_SETTINGS -> "tc.tab.plugin.settings";
+                case TAB_EXTERNAL_DATA -> "tc.tab.external.data";
+                default -> "tc.tab.external.notes";
+            };
+            AdvancedButton button = navigationButton(t().get(key, uiPlayer), tab.equals(selectedTab), true, () -> {
+                selectedTab = tab;
+                updateUI();
+            });
+            button.setPosition(i * step, 0, true);
+            button.style.width.set(step - 0.8f, Unit.Percent);
+            button.style.height.set(34, Unit.Pixel);
+            tabBar.addChild(button);
+        }
+
         // select content
         if (TAB_EXTERNAL_NOTES.equals(selectedTab)) {
             content.addChild(externalNotesContent(selectedPlugin));
@@ -350,35 +339,114 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         uiPlayer.deleteAttribute("tools.ui.overlay");
     }
 
-    private void addTabButton(String tab, String label, int x) {
-        addTabButton(tab, label, x, 140);
+    private void addCategory(Category next, int x, String key) {
+        AdvancedButton button = navigationButton(t().get(key, uiPlayer), category == next, true, () -> {
+            if (category == next) return;
+            category = next;
+            selectedPlugin = categorySelections.get(next);
+            int index = selectedPlugin == null ? 0 : categoryLabels(next).indexOf(selectedPlugin);
+            page = Math.max(0, index) / ToolsPlayerPreferences.pluginPageSize(uiPlayer);
+            selectedTab = TAB_SETTINGS;
+            updateUI();
+        });
+        button.setPosition(x, 0, true);
+        button.setSize(50, NAV_LIST_TOP, true);
+        navSidebar.addChild(button);
     }
 
-    private void addTabButton(String tab, String label, int x, int width) {
-        boolean active = tab.equals(selectedTab);
-        AdvancedButton tabButton = AdvancedButtonFactory.custom(new AdvancedButtonState(
-                AdvancedBaseButton.State.DEFAULT, active ? 0xD7AE55FF : 0x5E4A25FF,
-                active ? 0x3A2D18D8 : 0x181713C8, active ? 0xF2C766FF : 0xF4F0E6FF,
-                0xD7AE55FF, 0x2A2419E8, "", event -> {
-                    selectedTab = tab;
-                    updateUI();
-                }));
-        tabButton.setPivot(Pivot.UpperLeft);
-        tabButton.setPosition(x, 0, false);
-        tabButton.setSize(width, 34, false);
-        tabButton.setBackgroundColor(active ? 0x3A2D18D8 : 0x181713C8);
-        tabButton.setHoverBackgroundColor(0x2A2419E8);
-        tabButton.setBorder(1);
-        tabButton.setBorderColor(active ? 0xD7AE55FF : 0x5E4A25FF);
-        tabButton.setHoverBorderColor(0xD7AE55FF);
-        UILabel tabLabel = new UILabel(label);
-        tabLabel.setPivot(Pivot.MiddleCenter);
-        tabLabel.setPosition(50, 50, true);
-        tabLabel.setFontSize(width > 140 ? 12 : 13);
-        tabLabel.setFontColor(active ? 0xF2C766FF : 0xF4F0E6FF);
-        tabLabel.setTextAlign(TextAnchor.MiddleCenter);
-        tabButton.addChild(tabLabel);
-        tabBar.addChild(tabButton);
+    private void addNavigationFooter() {
+        boolean admin = uiPlayer.isAdmin();
+        List<String> updates = admin ? pendingUpdates() : List.of();
+        addFooterButton("tc.plugin.update.all.action", 0, UPDATE_ALL_TOP, 100, FOOTER_BUTTON_HEIGHT,
+                admin, updates.size() >= 2, true,
+                () -> showAllUpdatesConfirmation(updates));
+        addFooterButton("tc.plugin.update.check.action", 0, UPDATE_CHECK_TOP, 50, FOOTER_BUTTON_HEIGHT,
+                admin, admin, false,
+                () -> OZTools.checkPluginUpdates(uiPlayer, this::redrawIfOpen));
+        addFooterButton("tc.tab.catalog.refresh", 50, UPDATE_CHECK_TOP, 50, FOOTER_BUTTON_HEIGHT,
+                admin, admin, false,
+                () -> OZTools.refreshPluginCatalog(uiPlayer, this::redrawIfOpen));
+        addFooterButton("tc.btn.close", 0, CLOSE_BUTTON_TOP, 100, CLOSE_BUTTON_HEIGHT,
+                true, true, false, this::close);
+    }
+
+    private void redrawIfOpen() {
+        if (uiPlayer.getAttribute("tools.ui.overlay") == this) updateUI();
+    }
+
+    private void addFooterButton(String key, float left, float top, float width, float height,
+            boolean permitted, boolean enabled, boolean updateAll, Runnable action) {
+        String label = t().get(key, uiPlayer);
+        if (!permitted) {
+            label = t().get("tc.tab.catalog.adminOnly", uiPlayer).replace("PH_ACTION", label);
+        }
+        int background = enabled
+                ? (updateAll ? UITheme.color("button.action.background", 0x7A3018E8)
+                        : UITheme.color("button.primary.background", 0x201B13D8))
+                : UITheme.color("button.disabled.background", 0x252525DD);
+        int border = UITheme.color(enabled && updateAll ? "navigation.activeBorder" : "button.primary.border",
+                enabled && updateAll ? 0xD7AE55FF : 0x8A6A2DFF);
+        int textColor = enabled ? UITheme.color("button.primary.text", 0xF4F0E6FF)
+                : UITheme.color("text.disabled", 0x8B8170FF);
+        int hover = enabled
+                ? (updateAll ? UITheme.color("button.action.hoverBackground", 0xA84722FF)
+                        : UITheme.color("button.primary.hoverBackground", 0x342915E8))
+                : background;
+        AdvancedButton button = AdvancedButtonFactory.custom(new AdvancedButtonState(
+                AdvancedBaseButton.State.DEFAULT, border, background, textColor,
+                enabled ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : border, hover,
+                label, enabled ? event -> action.run() : null));
+        button.setClickable(enabled);
+        if (width < 100 || !permitted) {
+            button.setLabelFontSize(12);
+            button.setLabelWrap(true);
+        }
+        button.setTextTooltip(label);
+        button.setPivot(Pivot.UpperLeft);
+        button.setPosition(left, top, true);
+        button.setSize(width, height, true);
+        navSidebar.addChild(button);
+    }
+
+    private void addPagination(int total) {
+        addPageButton("‹", "tc.tab.catalog.previous", 0, -1, page > 0);
+        addPageButton("›", "tc.tab.catalog.next", 80, 1, page + 1 < total);
+        UILabel indicator = new UILabel((page + 1) + " / " + total);
+        indicator.setPivot(Pivot.UpperLeft);
+        indicator.setPosition(20, NAV_LIST_BOTTOM, true);
+        indicator.setSize(60, PAGE_CONTROL_HEIGHT, true);
+        indicator.setFontSize(13);
+        indicator.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
+        indicator.setTextAlign(TextAnchor.MiddleCenter);
+        navSidebar.addChild(indicator);
+    }
+
+    private void addPageButton(String text, String key, int x, int delta, boolean enabled) {
+        AdvancedButton button = navigationButton(text, false, enabled, () -> {
+            page += delta;
+            updateUI();
+        });
+        button.setTextTooltip(t().get(key, uiPlayer));
+        button.setPosition(x, NAV_LIST_BOTTOM, true);
+        button.setSize(20, PAGE_CONTROL_HEIGHT, true);
+        navSidebar.addChild(button);
+    }
+
+    private AdvancedButton navigationButton(String label, boolean active, boolean enabled, Runnable callback) {
+        int border = active ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : UITheme.color("separator.secondary", 0x5E4A25FF);
+        int background = active ? UITheme.color("navigation.activeBackground", 0x3A2D18D8) : UITheme.color("navigation.background", 0x181713C8);
+        int textColor = !enabled ? UITheme.color("text.disabled", 0x8B8170FF) : active ? UITheme.color("text.accent", 0xF2C766FF) : UITheme.color("text.primary", 0xF4F0E6FF);
+        AdvancedButton button = AdvancedButtonFactory.custom(new AdvancedButtonState(
+                AdvancedBaseButton.State.DEFAULT,
+                border, background, textColor, enabled ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : border,
+                enabled ? UITheme.color("navigation.hover", 0x2A2419E8) : background, label, enabled ? event -> callback.run() : null));
+        button.setClickable(enabled);
+        button.setPivot(Pivot.UpperLeft);
+        return button;
+    }
+
+    static int pageCount(int entries, int size) {
+        return Math.max(1, (entries + size - 1) / size);
     }
 
     private BasePlayerPluginDataPanel emptyDataContent(String pluginLabel) {
@@ -392,26 +460,32 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
     }
 
     private UILabel emptySettingsContent(String pluginLabel) {
-        UILabel label = new UILabel(t().get("tc.settings.empty", uiPlayer).replace("PH_PLUGIN_NAME", pluginLabel));
+        return centeredMessage(t().get("tc.settings.empty", uiPlayer).replace("PH_PLUGIN_NAME", pluginLabel));
+    }
+
+    private UILabel centeredMessage(String text) {
+        UILabel label = new UILabel(text);
         label.setPivot(Pivot.MiddleCenter);
         label.setPosition(50, 50, true);
         label.setFontSize(16);
-        label.setFontColor(0xC8C0B2FF);
+        label.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         label.setTextAlign(TextAnchor.MiddleCenter);
         return label;
     }
 
     private UILabel externalNotesContent(String pluginLabel) {
         PluginUpdateService.InstalledPlugin plugin = installedPlugin(pluginLabel);
-        String key = plugin != null && plugin.hasGitHubReleaseWebsite()
-                ? "tc.plugin.external.github" : "tc.plugin.external.no.github";
+        String key = PluginUpdateService.isExternalCatalogPlugin(pluginLabel)
+                ? "tc.plugin.external.catalog"
+                : plugin != null && plugin.hasGitHubReleaseWebsite()
+                        ? "tc.plugin.external.github" : "tc.plugin.external.no.github";
         UILabel label = new UILabel(t().get(key, uiPlayer).replace("PH_PLUGIN_NAME", pluginLabel));
         label.setPivot(Pivot.MiddleCenter);
         label.setPosition(50, 50, true);
         label.setSize(86, 48, true);
         label.setFontSize(15);
         label.setTextWrap(true);
-        label.setFontColor(0xC8C0B2FF);
+        label.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         label.setTextAlign(TextAnchor.MiddleCenter);
         return label;
     }
@@ -430,7 +504,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         title.style.height.set(32, Unit.Pixel);
         title.setFont(Font.DefaultBold);
         title.setFontSize(18);
-        title.setFontColor(0xF4F0E6FF);
+        title.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         panel.addChild(title);
 
         UILabel subtitle = new UILabel(t().get("tc.plugin.update.release.notes.subtitle", uiPlayer)
@@ -442,7 +516,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         subtitle.style.width.set(90, Unit.Percent);
         subtitle.style.height.set(24, Unit.Pixel);
         subtitle.setFontSize(14);
-        subtitle.setFontColor(0xC8C0B2FF);
+        subtitle.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         panel.addChild(subtitle);
 
         UIScrollView scroll = new UIScrollView(ScrollViewMode.Vertical);
@@ -451,7 +525,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         scroll.style.top.set(50, Unit.Pixel);
         scroll.setSize(92, 68, true);
         scroll.style.borderTopWidth.set(1);
-        scroll.style.borderTopColor.set(0x6A5228FF);
+        scroll.style.borderTopColor.set(UITheme.color("separator.primary", 0x6A5228FF));
         scroll.style.paddingTop.set(12);
         scroll.style.paddingLeft.set(12);
         scroll.style.paddingRight.set(12);
@@ -465,7 +539,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         notesLabel.setSize(100, 220, true);
         notesLabel.setFontSize(13);
         notesLabel.setTextWrap(true);
-        notesLabel.setFontColor(0xE0D8C8FF);
+        notesLabel.setFontColor(UITheme.color("text.secondaryLight", 0xE0D8C8FF));
         scroll.addChild(notesLabel);
 
         AdvancedButton checkPlugin = AdvancedButtonFactory.defaultButton(t().get("tc.plugin.update.check.plugin.action", uiPlayer),
@@ -473,11 +547,11 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         checkPlugin.setPivot(Pivot.LowerLeft);
         checkPlugin.setPosition(5, 94, true);
         checkPlugin.setSize(220, 34, false);
-        checkPlugin.setBackgroundColor(0x201B13D8);
-        checkPlugin.setHoverBackgroundColor(0x342915E8);
+        checkPlugin.setBackgroundColor(UITheme.color("button.primary.background", 0x201B13D8));
+        checkPlugin.setHoverBackgroundColor(UITheme.color("button.primary.hoverBackground", 0x342915E8));
         checkPlugin.setBorder(1);
-        checkPlugin.setBorderColor(0x8A6A2DFF);
-        checkPlugin.setHoverBorderColor(0xD7AE55FF);
+        checkPlugin.setBorderColor(UITheme.color("button.primary.border", 0x8A6A2DFF));
+        checkPlugin.setHoverBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
         panel.addChild(checkPlugin);
 
         boolean primaryAction = updateAvailable(pluginLabel) || installAvailable(pluginLabel) || installing(pluginLabel)
@@ -495,11 +569,11 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
             updateButton.setPosition(0, 94, true);
             updateButton.style.left.set(290, Unit.Pixel);
             updateButton.setSize(180, 34, false);
-            updateButton.setBackgroundColor(0x7A3018E8);
-            updateButton.setHoverBackgroundColor(0xA84722FF);
+            updateButton.setBackgroundColor(UITheme.color("button.action.background", 0x7A3018E8));
+            updateButton.setHoverBackgroundColor(UITheme.color("button.action.hoverBackground", 0xA84722FF));
             updateButton.setBorder(1);
-            updateButton.setBorderColor(0xD7AE55FF);
-            updateButton.setHoverBorderColor(0xF2C766FF);
+            updateButton.setBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
+            updateButton.setHoverBorderColor(UITheme.color("text.accent", 0xF2C766FF));
             if (installing(pluginLabel)) updateButton.setClickable(false);
             panel.addChild(updateButton);
         }
@@ -511,11 +585,11 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
             uninstallButton.setPosition(0, 94, true);
             uninstallButton.style.left.set(primaryAction ? 485 : 290, Unit.Pixel);
             uninstallButton.setSize(180, 34, false);
-            uninstallButton.setBackgroundColor(0x7A3018E8);
-            uninstallButton.setHoverBackgroundColor(0xA84722FF);
+            uninstallButton.setBackgroundColor(UITheme.color("button.action.background", 0x7A3018E8));
+            uninstallButton.setHoverBackgroundColor(UITheme.color("button.action.hoverBackground", 0xA84722FF));
             uninstallButton.setBorder(1);
-            uninstallButton.setBorderColor(0xD7AE55FF);
-            uninstallButton.setHoverBorderColor(0xF2C766FF);
+            uninstallButton.setBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
+            uninstallButton.setHoverBorderColor(UITheme.color("text.accent", 0xF2C766FF));
             panel.addChild(uninstallButton);
         }
 
@@ -527,25 +601,20 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         checkedAt.setPosition(95, 94, true);
         checkedAt.setSize(300, 24, false);
         checkedAt.setFontSize(12);
-        checkedAt.setFontColor(0xC8C0B2FF);
+        checkedAt.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         checkedAt.setTextAlign(TextAnchor.MiddleRight);
         panel.addChild(checkedAt);
         return panel;
     }
 
-    private Set<String> pluginLabels() {
-        Set<String> labels = new TreeSet<>();
-        labels.addAll(playerPluginSettings.keySet());
-        labels.addAll(playerPluginData.keySet());
-        labels.addAll(playerPluginAdminSettings.keySet());
-        labels.addAll(PluginUpdateService.managedPluginNames());
-        labels.addAll(installedPlugins().keySet());
-        return labels;
-    }
-
-    private String firstPluginLabel() {
-        Set<String> labels = pluginLabels();
-        return labels.isEmpty() ? null : labels.iterator().next();
+    private List<String> categoryLabels(Category selectedCategory) {
+        Set<String> ozPlugins = PluginUpdateService.ozCatalogPluginNames();
+        if (selectedCategory == Category.OZ) return List.copyOf(ozPlugins);
+        Set<String> labels = new LinkedHashSet<>(PluginUpdateService.externalCatalogPluginNames());
+        Set<String> installed = new TreeSet<>(installedPlugins().keySet());
+        installed.removeAll(ozPlugins);
+        labels.addAll(installed);
+        return List.copyOf(labels);
     }
 
     private String formatVersion(String pluginLabel) {
@@ -575,10 +644,10 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
 
     private int versionColor(String pluginLabel) {
         PluginUpdateService.Result result = OZTools.pluginUpdateResult(pluginLabel);
-        if (result == null) return 0xF2C766FF;
-        if (result.state() == PluginUpdateService.State.CURRENT) return 0x4FC36AFF;
-        if (result.state() == PluginUpdateService.State.UPDATE_AVAILABLE) return 0xE05252FF;
-        return 0xF2C766FF;
+        if (result == null) return UITheme.color("text.accent", 0xF2C766FF);
+        if (result.state() == PluginUpdateService.State.CURRENT) return UITheme.color("status.current", 0x4FC36AFF);
+        if (result.state() == PluginUpdateService.State.UPDATE_AVAILABLE) return UITheme.color("status.update", 0xE05252FF);
+        return UITheme.color("text.accent", 0xF2C766FF);
     }
 
     private boolean updateAvailable(String pluginLabel) {
@@ -607,13 +676,13 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
 
     private boolean compatibleInstalledPlugin(String pluginLabel) {
         PluginUpdateService.InstalledPlugin plugin = installedPlugin(pluginLabel);
-        return plugin != null && plugin.hasGitHubReleaseWebsite()
-                && (!plugin.external() || PluginSettings.getInstance().allowExternalPluginRepositories);
+        return plugin != null && (PluginUpdateService.isExternalCatalogPlugin(pluginLabel)
+                || plugin.hasGitHubReleaseWebsite());
     }
 
     private boolean canShowReleaseNotesTab(String pluginLabel) {
         if (!uiPlayer.isAdmin() || pluginLabel == null) return false;
-        if (!isExternalPlugin(pluginLabel)) return true;
+        if (!isExternalPlugin(pluginLabel) || PluginUpdateService.isExternalCatalogPlugin(pluginLabel)) return true;
         PluginUpdateService.InstalledPlugin plugin = installedPlugin(pluginLabel);
         return plugin != null && plugin.hasGitHubReleaseWebsite();
     }
@@ -632,8 +701,12 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
     }
 
     private boolean isExternalPlugin(String pluginLabel) {
-        PluginUpdateService.InstalledPlugin plugin = installedPlugin(pluginLabel);
-        return plugin != null && plugin.external();
+        return pluginLabel != null && !PluginUpdateService.ozCatalogPluginNames().contains(pluginLabel);
+    }
+
+    private boolean isExternalOnly(String pluginLabel) {
+        return isExternalPlugin(pluginLabel) && !playerPluginSettings.containsKey(pluginLabel)
+                && !playerPluginData.containsKey(pluginLabel) && !playerPluginAdminSettings.containsKey(pluginLabel);
     }
 
     private boolean showWindowsInstallationWarning() {
@@ -652,9 +725,9 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         dialog.setPivot(Pivot.MiddleCenter);
         dialog.setPosition(50, 50, true);
         dialog.setSize(420, 210, false);
-        dialog.setBackgroundColor(0x10100EF8);
+        dialog.setBackgroundColor(UITheme.color("dialog.background", 0x10100EF8));
         dialog.setBorder(1);
-        dialog.setBorderColor(0xD7AE55FF);
+        dialog.setBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
         addChild(dialog);
 
         UILabel title = new UILabel(t().get(install ? "tc.plugin.install.title" : "tc.plugin.update.install.title", uiPlayer));
@@ -662,7 +735,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         title.setPosition(20, 18, false);
         title.setSize(380, 28, false);
         title.setFontSize(18);
-        title.setFontColor(0xF4F0E6FF);
+        title.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         dialog.addChild(title);
         UILabel message = new UILabel(t().get(install ? "tc.plugin.install.message" : "tc.plugin.update.install.message", uiPlayer)
                 .replace("PH_PLUGIN_NAME", selectedPlugin).replace("PH_INSTALLED_VERSION", result.installedVersion())
@@ -672,7 +745,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         message.setSize(380, 68, false);
         message.setFontSize(13);
         message.setTextWrap(true);
-        message.setFontColor(0xE0D8C8FF);
+        message.setFontColor(UITheme.color("text.secondaryLight", 0xE0D8C8FF));
         dialog.addChild(message);
         AdvancedButton cancel = AdvancedButtonFactory.cancel(t().get("tc.btn.cancel", uiPlayer), event -> removeChild(dialog));
         cancel.setPivot(Pivot.UpperLeft);
@@ -723,16 +796,16 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         dialog.setPivot(Pivot.MiddleCenter);
         dialog.setPosition(50, 50, true);
         dialog.setSize(420, 210, false);
-        dialog.setBackgroundColor(0x10100EF8);
+        dialog.setBackgroundColor(UITheme.color("dialog.background", 0x10100EF8));
         dialog.setBorder(1);
-        dialog.setBorderColor(0xD7AE55FF);
+        dialog.setBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
         addChild(dialog);
         UILabel title = new UILabel(t().get(titleKey, uiPlayer));
         title.setPivot(Pivot.UpperLeft);
         title.setPosition(20, 18, false);
         title.setSize(380, 28, false);
         title.setFontSize(18);
-        title.setFontColor(0xF4F0E6FF);
+        title.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         dialog.addChild(title);
         UILabel message = new UILabel(t().get(messageKey, uiPlayer).replace("PH_PLUGIN_NAME", selectedPlugin)
                 .replace("PH_LATEST_VERSION", result == null ? "?" : result.latestVersion()));
@@ -741,7 +814,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         message.setSize(380, 68, false);
         message.setFontSize(13);
         message.setTextWrap(true);
-        message.setFontColor(0xE0D8C8FF);
+        message.setFontColor(UITheme.color("text.secondaryLight", 0xE0D8C8FF));
         dialog.addChild(message);
         AdvancedButton cancel = AdvancedButtonFactory.cancel(t().get("tc.btn.cancel", uiPlayer), event -> removeChild(dialog));
         cancel.setPivot(Pivot.UpperLeft);
@@ -753,9 +826,9 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
 
     private List<String> pendingUpdates() {
         List<String> pending = new ArrayList<>();
-        for (String pluginLabel : pluginLabels()) {
-            if (updateAvailable(pluginLabel)) {
-                pending.add(pluginLabel);
+        for (Category group : Category.values()) {
+            for (String pluginLabel : categoryLabels(group)) {
+                if (updateAvailable(pluginLabel)) pending.add(pluginLabel);
             }
         }
         return pending;
@@ -768,9 +841,9 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         dialog.setPivot(Pivot.MiddleCenter);
         dialog.setPosition(50, 50, true);
         dialog.setSize(560, 370, false);
-        dialog.setBackgroundColor(0x10100EF8);
+        dialog.setBackgroundColor(UITheme.color("dialog.background", 0x10100EF8));
         dialog.setBorder(1);
-        dialog.setBorderColor(0xD7AE55FF);
+        dialog.setBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
         addChild(dialog);
 
         UILabel title = new UILabel(t().get("tc.plugin.update.all.title", uiPlayer));
@@ -778,7 +851,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         title.setPosition(20, 18, false);
         title.setSize(520, 28, false);
         title.setFontSize(18);
-        title.setFontColor(0xF4F0E6FF);
+        title.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         dialog.addChild(title);
 
         UILabel message = new UILabel(t().get("tc.plugin.update.all.message", uiPlayer)
@@ -788,7 +861,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         message.setSize(520, 34, false);
         message.setFontSize(13);
         message.setTextWrap(true);
-        message.setFontColor(0xE0D8C8FF);
+        message.setFontColor(UITheme.color("text.secondaryLight", 0xE0D8C8FF));
         dialog.addChild(message);
 
         UIScrollView notes = new UIScrollView(ScrollViewMode.Vertical);
@@ -813,7 +886,7 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
         noteText.style.height.set(Math.max(208, visualLines * 16 + 20), Unit.Pixel);
         noteText.setFontSize(12);
         noteText.setTextWrap(true);
-        noteText.setFontColor(0xE0D8C8FF);
+        noteText.setFontColor(UITheme.color("text.secondaryLight", 0xE0D8C8FF));
         notes.addChild(noteText);
         dialog.addChild(notes);
 

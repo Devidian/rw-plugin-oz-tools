@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui.table;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,9 +15,9 @@ public class TableHeaderRow extends TableRow {
         super(buildCells(titles, widths));
 
         // Header-Styling
-        setBackgroundColor(0.15f, 0.15f, 0.15f, 1f);
+        setBackgroundColor(UITheme.color("table.headerBackground", 0x262626FF));
         setBorder(1);
-        setBorderColor(1f, 1f, 1f, 0.25f);
+        setBorderColor(UITheme.color("table.headerBorder", 0xFFFFFF3F));
         style.width.set(100, Unit.Percent);
         style.height.set(36, Unit.Pixel);
     }

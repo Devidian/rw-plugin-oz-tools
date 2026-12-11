@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import net.risingworld.api.callbacks.Callback;
 import net.risingworld.api.objects.Player;
 import net.risingworld.api.ui.UILabel;
@@ -121,17 +122,17 @@ public abstract class BasePluginOverlayWithTabs extends BasePluginOverlay {
             return;
         }
         if (active && adminTab) {
-            tab.setBackgroundColor(0.19f, 0.10f, 0.03f, 0.92f);
-            tab.setBorderColor(1.0f, 0.48f, 0.12f, 0.86f);
+            tab.setBackgroundColor(UITheme.color("tab.adminActiveBackground", 0x301A08EB));
+            tab.setBorderColor(UITheme.color("tab.adminActiveBorder", 0xFF7A1FDB));
         } else if (active) {
-            tab.setBackgroundColor(0.08f, 0.08f, 0.08f, 0.82f);
-            tab.setBorderColor(0.95f, 0.75f, 0.25f, 0.74f);
+            tab.setBackgroundColor(UITheme.color("tab.activeBackground", 0x141414D1));
+            tab.setBorderColor(UITheme.color("tab.activeBorder", 0xF2BF40BD));
         } else if (adminTab) {
-            tab.setBackgroundColor(0.16f, 0.07f, 0.03f, 0.58f);
-            tab.setBorderColor(1.0f, 0.48f, 0.12f, 0.42f);
+            tab.setBackgroundColor(UITheme.color("tab.adminBackground", 0x29120894));
+            tab.setBorderColor(UITheme.color("tab.adminBorder", 0xFF7A1F6B));
         } else {
-            tab.setBackgroundColor(0.10f, 0.10f, 0.10f, 0.38f);
-            tab.setBorderColor(0.95f, 0.75f, 0.25f, 0.24f);
+            tab.setBackgroundColor(UITheme.color("tab.background", 0x1A1A1A61));
+            tab.setBorderColor(UITheme.color("tab.border", 0xF2BF403D));
         }
     }
 }

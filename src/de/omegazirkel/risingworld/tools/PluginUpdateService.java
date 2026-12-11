@@ -12,6 +12,9 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.jar.JarFile;
 import java.util.Map;
 import java.util.Set;
 import java.sql.Connection;
@@ -41,7 +44,9 @@ public final class PluginUpdateService implements AutoCloseable {
     /** Runtime metadata for installed plugins, including plugins not built on OZ Tools. */
     public record InstalledPlugin(String name, String version, boolean external, boolean hasGitHubReleaseWebsite) { }
     private record ReleaseInfo(String version, String url, String notes) { }
-    record CatalogEntry(String repository, String directory) { }
+    record CatalogEntry(String repository, String directory, String archive, String jar) {
+        boolean external() { return archive != null; }
+    }
 
     private static final String GITHUB_API_PREFIX = "https://api.github.com/repos/";
     private static final URI REMOTE_CATALOG_URI = URI.create(
@@ -82,9 +87,8 @@ public final class PluginUpdateService implements AutoCloseable {
     public long githubRateLimitResetEpochMillis() { return githubRateLimitResetEpochMillis; }
 
     /**
-     * Returns every plugin visible to the server. Catalogue plugins and plugins
-     * that register an OZ Tools panel are handled by the overlay separately;
-     * all remaining plugins are external.
+     * Returns runtime descriptors keyed by exact plugin name. A registered
+     * settings panel does not determine catalogue membership or update trust.
      */
     public Map<String, InstalledPlugin> installedPlugins(Set<String> registeredPluginNames) {
         ensureBundledCatalog();
@@ -93,10 +97,10 @@ public final class PluginUpdateService implements AutoCloseable {
             String name = plugin.getDescription("name");
             if (name == null || name.isBlank()) continue;
             String version = plugin.getDescription("version");
-            boolean registered = registeredPluginNames != null && registeredPluginNames.contains(name);
-            boolean external = !registered && !catalog.containsKey(name);
+            CatalogEntry entry = catalog.get(name);
+            boolean external = entry == null || entry.external();
             installed.put(name, new InstalledPlugin(name, version == null ? "" : version, external,
-                    repositoryFrom(plugin.getDescription("website")) != null));
+                    entry != null || repositoryFrom(plugin.getDescription("website")) != null));
         }
         return Collections.unmodifiableMap(installed);
     }
@@ -201,7 +205,8 @@ public final class PluginUpdateService implements AutoCloseable {
                 failInstallation(pluginName, previous, onFailure, "unsupported-windows");
                 return;
             }
-            String assetUrl = selectZipAsset(releaseJson(repository));
+            JsonObject release = releaseJson(repository);
+            String assetUrl = selectZipAsset(release, catalogEntry == null ? null : catalogEntry.archive());
             Path parent = target.getParent();
             if (parent == null || !Files.isDirectory(parent)) throw new IOException("Invalid plugin path: " + target);
             Path staging = Files.createTempDirectory(parent, ".oz-update-");
@@ -213,6 +218,9 @@ public final class PluginUpdateService implements AutoCloseable {
                 extractZip(archive, extracted);
                 Files.delete(archive);
                 Path source = singlePluginDirectory(extracted);
+                if (catalogEntry != null && catalogEntry.external()) {
+                    validateExternalPackage(extracted, source, catalogEntry, pluginName, release.get("tag_name").getAsString());
+                }
                 try (var paths = Files.walk(source)) {
                     if (paths.noneMatch(path -> path.getFileName().toString().endsWith(".jar"))) {
                         throw new IOException("Release contains no plugin JAR");
@@ -319,7 +327,11 @@ public final class PluginUpdateService implements AutoCloseable {
     private static boolean isPersistentPluginFile(Path relative) {
         // Translation catalogues are package resources. Preserving them would
         // silently retain stale player-facing text after a plugin update.
-        if (relative.getNameCount() > 1 && "i18n".equals(relative.getName(0).toString())) return false;
+        if (relative.getNameCount() > 1) {
+            String directory = relative.getName(0).toString();
+            if ("i18n".equals(directory)) return false;
+            if ("themes".equals(directory)) return true;
+        }
         String name = relative.getFileName().toString();
         return (name.endsWith(".json") && !name.endsWith(".default.json"))
                 || name.endsWith(".db") || name.endsWith(".db-wal") || name.endsWith(".db-shm");
@@ -406,6 +418,10 @@ public final class PluginUpdateService implements AutoCloseable {
     }
 
     static String selectZipAsset(JsonObject release) throws IOException {
+        return selectZipAsset(release, null);
+    }
+
+    static String selectZipAsset(JsonObject release, String archive) throws IOException {
         if (release == null || !release.has("assets") || !release.get("assets").isJsonArray()) {
             throw new IOException("Release contains no assets");
         }
@@ -413,7 +429,8 @@ public final class PluginUpdateService implements AutoCloseable {
                 .filter(element -> element.isJsonObject())
                 .map(element -> element.getAsJsonObject())
                 .filter(asset -> asset.has("name") && asset.has("browser_download_url")
-                        && asset.get("name").getAsString().endsWith(".zip"))
+                        && (archive == null ? asset.get("name").getAsString().endsWith(".zip")
+                                : archive.equals(asset.get("name").getAsString())))
                 .map(asset -> asset.get("browser_download_url").getAsString())
                 .findFirst().orElseThrow(() -> new IOException("No ZIP release asset"));
     }
@@ -450,6 +467,36 @@ public final class PluginUpdateService implements AutoCloseable {
             }
         }
     }
+    // External packages opt into this verified layout explicitly. Refuse an upstream
+    // packaging change before copying any local data or replacing the installation.
+    static void validateExternalPackage(Path extracted, Path source, CatalogEntry entry,
+            String name, String releaseTag) throws IOException {
+        if (!source.equals(extracted.resolve(entry.directory()))) throw new IOException("Unexpected plugin package directory");
+        Path jarPath = source.resolve(entry.jar());
+        try (var files = Files.walk(source)) {
+            if (files.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar"))
+                    .anyMatch(path -> !path.equals(jarPath))) throw new IOException("Unexpected additional plugin JAR");
+        }
+        try (JarFile jar = new JarFile(jarPath.toFile(), false)) {
+            var descriptor = jar.getJarEntry("resources/plugin.yml");
+            if (descriptor == null) throw new IOException("Missing plugin descriptor");
+            try (InputStream input = jar.getInputStream(descriptor)) {
+                String text = readBounded(input);
+                if (!hasDescriptorValue(text, "name", name)
+                        || !hasDescriptorValue(text, "version", releaseTag.replaceFirst("^[vV]", ""))) {
+                    throw new IOException("Plugin descriptor differs from the selected release");
+                }
+            }
+        }
+    }
+
+    private static boolean hasDescriptorValue(String descriptor, String key, String expected) {
+        var values = descriptor.lines().filter(line -> line.startsWith(key + ":"))
+                .map(line -> line.substring(key.length() + 1).trim()).toList();
+        return values.size() == 1 && (values.getFirst().equals(expected)
+                || values.getFirst().equals("\"" + expected + "\"") || values.getFirst().equals("'" + expected + "'"));
+    }
+
     private static Path singlePluginDirectory(Path content) throws IOException {
         try (var entries = Files.list(content)) {
             var list = entries.toList();
@@ -475,7 +522,10 @@ public final class PluginUpdateService implements AutoCloseable {
             refreshCatalog();
             Map<String, Result> checked = new LinkedHashMap<>(results);
             CheckSource source = checkSource(pluginName);
-            if (source == null) return;
+            if (source == null || !isTrustedRepository(pluginName, source.repository())) {
+                if (completed != null) completed.accept(results.get(pluginName));
+                return;
+            }
             checkRepository(pluginName, source.repository(), source.installedVersion(), source.notInstalled(), checked,
                     null, name -> { if (completed != null) completed.accept(results.get(name)); }, true);
         });
@@ -557,22 +607,33 @@ public final class PluginUpdateService implements AutoCloseable {
     private boolean isTrustedRepository(String pluginName, String repository) {
         if (repository == null) return false;
         CatalogEntry entry = catalog.get(pluginName);
-        return (entry != null && entry.repository().equals(repository))
-                || PluginSettings.getInstance().allowExternalPluginRepositories;
+        return isTrustedRepository(entry, repository);
     }
 
-    private void refreshCatalog() {
+    static boolean isTrustedRepository(CatalogEntry entry, String repository) {
+        if (repository == null) return false;
+        return entry == null || entry.repository().equals(repository);
+    }
+
+    /** Updates only the catalogue, leaving release checks and cached release status alone. */
+    public void refreshCatalogAsync(Consumer<Boolean> completed) {
+        executor.execute(() -> completed.accept(refreshCatalog()));
+    }
+
+    private boolean refreshCatalog() {
         try {
             HttpRequest request = HttpRequest.newBuilder(REMOTE_CATALOG_URI).timeout(Duration.ofSeconds(12))
                     .header("Accept", "application/json").GET().build();
             HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream body = response.body()) {
                 if (response.statusCode() != 200) throw new IOException("GitHub HTTP " + response.statusCode());
-                catalog = parseCatalog(readBounded(body));
+                catalog = refreshedCatalog(readBounded(body));
+                return true;
             }
         } catch (Exception | LinkageError ex) {
             OZTools.logger().warn("Could not refresh trusted plugin catalogue; using the last valid catalogue: "
                     + ex.getMessage());
+            return false;
         }
     }
 
@@ -609,38 +670,74 @@ public final class PluginUpdateService implements AutoCloseable {
         return new String(data, StandardCharsets.UTF_8);
     }
 
+    static Map<String, CatalogEntry> refreshedCatalog(String json) throws IOException {
+        var remote = parseCatalog(json);
+        if (JsonParser.parseString(json).getAsJsonObject().has("externalPlugins")) return remote;
+        // Legacy remote catalogues carry neither categories nor the curated display order.
+        // Respect their OZ membership while retaining bundled order and external entries.
+        var bundled = loadBundledCatalog();
+        Map<String, CatalogEntry> merged = new LinkedHashMap<>();
+        bundled.forEach((name, entry) -> {
+            if (!entry.external() && remote.containsKey(name)) merged.put(name, remote.get(name));
+        });
+        merged.putAll(remote);
+        Set<String> directories = new HashSet<>();
+        merged.values().forEach(entry -> directories.add(entry.directory().toLowerCase(Locale.ROOT)));
+        for (var item : bundled.entrySet()) {
+            var entry = item.getValue();
+            if (entry.external() && !merged.containsKey(item.getKey())
+                    && directories.add(entry.directory().toLowerCase(Locale.ROOT))) merged.put(item.getKey(), entry);
+        }
+        return Collections.unmodifiableMap(merged);
+    }
+
     static Map<String, CatalogEntry> parseCatalog(String json) throws IOException {
         try {
             JsonObject root = JsonParser.parseString(json).getAsJsonObject();
             if (!root.has("schemaVersion") || root.get("schemaVersion").getAsInt() != 1) {
                 throw new IOException("Unsupported plugin catalogue schema");
             }
-            JsonArray plugins = root.getAsJsonArray("plugins");
-            if (plugins == null || plugins.isEmpty() || plugins.size() > 100) {
+            JsonArray oz = root.getAsJsonArray("plugins");
+            JsonArray external = root.getAsJsonArray("externalPlugins");
+            if (oz == null || oz.isEmpty() || oz.size() + (external == null ? 0 : external.size()) > 100) {
                 throw new IOException("Plugin catalogue must contain between 1 and 100 entries");
             }
             Map<String, CatalogEntry> parsed = new LinkedHashMap<>();
             Set<String> repositories = new HashSet<>();
             Set<String> directories = new HashSet<>();
-            for (var element : plugins) {
-                if (!element.isJsonObject()) throw new IOException("Plugin catalogue entry must be an object");
-                JsonObject entry = element.getAsJsonObject();
-                String name = requiredCatalogString(entry, "name");
-                String repository = requiredCatalogString(entry, "repository");
-                String directory = requiredCatalogString(entry, "directory");
-                if (name.length() > 80 || !name.matches("[A-Za-z0-9 ._&'()-]+")
-                        || !repository.matches("Devidian/rw-plugin-oz-[A-Za-z0-9][A-Za-z0-9._-]*")
-                        || !directory.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) {
-                    throw new IOException("Invalid plugin catalogue entry: " + name);
-                }
-                if (parsed.putIfAbsent(name, new CatalogEntry(repository, directory)) != null
-                        || !repositories.add(repository) || !directories.add(directory)) {
-                    throw new IOException("Duplicate plugin catalogue entry: " + name);
-                }
-            }
+            parseEntries(oz, false, parsed, repositories, directories);
+            if (external != null) parseEntries(external, true, parsed, repositories, directories);
             return Collections.unmodifiableMap(parsed);
         } catch (RuntimeException ex) {
             throw new IOException("Invalid plugin catalogue JSON", ex);
+        }
+    }
+
+    private static void parseEntries(JsonArray entries, boolean external, Map<String, CatalogEntry> parsed,
+            Set<String> repositories, Set<String> directories) throws IOException {
+        for (var element : entries) {
+            if (!element.isJsonObject()) throw new IOException("Plugin catalogue entry must be an object");
+            JsonObject entry = element.getAsJsonObject();
+            String name = requiredCatalogString(entry, "name");
+            String repository = requiredCatalogString(entry, "repository");
+            String directory = requiredCatalogString(entry, "directory");
+            String repoPattern = external ? "[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9._-]*"
+                    : "Devidian/rw-plugin-oz-[A-Za-z0-9][A-Za-z0-9._-]*";
+            if (name.length() > 80 || !name.matches("[A-Za-z0-9 ._&'()-]+")
+                    || !repository.matches(repoPattern) || !directory.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) {
+                throw new IOException("Invalid plugin catalogue entry: " + name);
+            }
+            String archive = external ? requiredCatalogString(entry, "archive") : null;
+            String jar = external ? requiredCatalogString(entry, "jar") : null;
+            if (external && (!archive.matches("[A-Za-z0-9][A-Za-z0-9._-]*\\.zip")
+                    || !jar.matches("[A-Za-z0-9][A-Za-z0-9._-]*\\.jar"))) {
+                throw new IOException("Invalid plugin catalogue package: " + name);
+            }
+            if (parsed.putIfAbsent(name, new CatalogEntry(repository, directory, archive, jar)) != null
+                    || !repositories.add(repository.toLowerCase(Locale.ROOT))
+                    || !directories.add(directory.toLowerCase(Locale.ROOT))) {
+                throw new IOException("Duplicate plugin catalogue entry: " + name);
+            }
         }
     }
 
@@ -723,8 +820,26 @@ public final class PluginUpdateService implements AutoCloseable {
     }
 
     public static Set<String> managedPluginNames() {
+        return ozCatalogPluginNames();
+    }
+
+    /** Explicit display order of OZ catalogue entries. */
+    public static Set<String> ozCatalogPluginNames() { return catalogNames(false); }
+
+    /** Curated external entries. Runtime management still requires the external repository opt-in. */
+    public static Set<String> externalCatalogPluginNames() { return catalogNames(true); }
+
+    public static boolean isExternalCatalogPlugin(String name) {
         ensureBundledCatalog();
-        return catalog.keySet();
+        var entry = catalog.get(name);
+        return entry != null && entry.external();
+    }
+
+    private static Set<String> catalogNames(boolean external) {
+        ensureBundledCatalog();
+        Set<String> names = new LinkedHashSet<>();
+        catalog.forEach((name, entry) -> { if (entry.external() == external) names.add(name); });
+        return Collections.unmodifiableSet(names);
     }
 
     static int compare(String left, String right) {

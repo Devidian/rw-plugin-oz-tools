@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -206,8 +207,8 @@ public class InventoryOverlayPanel extends OZUIElement {
 
     private AdvancedButton buttonElement(Player player, MenuItem registration, boolean modal, int scale, boolean showLabel) {
         AdvancedButton button = AdvancedButtonFactory.custom(new AdvancedButtonState(
-                AdvancedBaseButton.State.DEFAULT, 0xD7AE5577, 0x141414AA, 0xE8DDC6FF,
-                0xF2C766BB, 0x2A2419DD, "", event -> OZTools.dispatchPluginUiChange(() -> {
+                AdvancedBaseButton.State.DEFAULT, UITheme.color("shortcut.border", 0xD7AE5577), UITheme.color("shortcut.background", 0x141414AA), UITheme.color("shortcut.text", 0xE8DDC6FF),
+                UITheme.color("shortcut.hoverBorder", 0xF2C766BB), UITheme.color("shortcut.hoverBackground", 0x2A2419DD), "", event -> OZTools.dispatchPluginUiChange(() -> {
                     String attribute = modal ? MENU_ATTRIBUTE : PLAYER_ATTRIBUTE;
                     if (!player.isConnected() || player.getAttribute(attribute) != this) return;
                     if (!activated.compareAndSet(false, true)) return;
@@ -263,7 +264,7 @@ public class InventoryOverlayPanel extends OZUIElement {
             label.style.height.set(14 * scale, Unit.Pixel);
             label.setFont(Font.Default);
             label.setFontSize(9 * scale);
-            label.setFontColor(0xE8DDC6FF);
+            label.setFontColor(UITheme.color("shortcut.text", 0xE8DDC6FF));
             label.setTextAlign(TextAnchor.MiddleCenter);
             label.setTextWrap(false);
             button.addChild(label);

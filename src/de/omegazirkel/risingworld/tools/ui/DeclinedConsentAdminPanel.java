@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -100,7 +101,7 @@ public final class DeclinedConsentAdminPanel extends BasePluginOverlay {
             row.setPivot(Pivot.UpperLeft);
             row.setPosition(0, i * 10, true);
             row.setSize(100, 10, true);
-            row.setBackgroundColor(i % 2 == 0 ? 0x28241CCC : 0x171612CC);
+            row.setBackgroundColor(i % 2 == 0 ? UITheme.color("row.alternate", 0x28241CCC) : UITheme.color("row.alternateDark", 0x171612CC));
             row.addChild(label("#" + entry.dbId(), 2, 0, 20, 100, false));
             String name = Server.getLastKnownPlayerName(entry.dbId());
             row.addChild(label(name == null || name.isBlank() ? "–" : name, 24, 0, 32, 100, false));
@@ -118,7 +119,7 @@ public final class DeclinedConsentAdminPanel extends BasePluginOverlay {
         result.setSize(width, height, true);
         result.setFont(bold ? Font.DefaultBold : Font.Default);
         result.setFontSize(15);
-        result.setFontColor(0xF4F0E6FF);
+        result.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         result.setTextAlign(TextAnchor.MiddleLeft);
         return result;
     }

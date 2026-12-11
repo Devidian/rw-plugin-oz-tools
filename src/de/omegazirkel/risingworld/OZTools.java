@@ -35,6 +35,9 @@ public final class OZTools extends OZToolsRuntime implements Listener, FileChang
     public static void checkPluginUpdates(Player player, Runnable onCompleted) {
         OZToolsRuntime.checkPluginUpdates(player, onCompleted);
     }
+    public static void refreshPluginCatalog(Player player, Runnable onCompleted) {
+        OZToolsRuntime.refreshPluginCatalog(player, onCompleted);
+    }
     public static void checkPluginUpdate(String pluginName, Player player, Runnable onCompleted) {
         OZToolsRuntime.checkPluginUpdate(pluginName, player, onCompleted);
     }

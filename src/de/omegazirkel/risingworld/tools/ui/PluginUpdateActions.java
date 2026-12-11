@@ -37,6 +37,15 @@ public final class PluginUpdateActions {
                 }));
     }
 
+    public void refreshPluginCatalog(Player player, Runnable onCompleted) {
+        if (player == null || !player.isAdmin()) return;
+        service.refreshCatalogAsync(refreshed -> dispatcher.dispatch(() -> {
+            if (!player.isConnected()) return;
+            player.sendTextMessage(t.get(refreshed ? "tc.tab.catalog.refreshed" : "tc.tab.catalog.refreshFailed", player));
+            if (refreshed && onCompleted != null) onCompleted.run();
+        }));
+    }
+
     public void checkPluginUpdate(String pluginName, Player player, Runnable onCompleted) {
         if (player == null || !player.isAdmin()) return;
         player.sendTextMessage(t.get("tc.plugin.update.check.plugin", player).replace("PH_PLUGIN_NAME", pluginName));

@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import de.omegazirkel.risingworld.OZTools;
 import de.omegazirkel.risingworld.tools.I18n;
 import net.risingworld.api.callbacks.Callback;
@@ -55,8 +56,8 @@ public abstract class BasePluginOverlay extends OverlayBackPanel {
         panel.setPosition(50f, 50f, true);
         panel.style.width.set(panelWidthPercent(), Unit.Percent);
         panel.style.height.set(panelHeightPixels(), Unit.Pixel);
-        panel.setBackgroundColor(0, 0, 0, 0.86f);
-        panel.setBorderColor(0.95f, 0.75f, 0.25f, 0.6f);
+        UITheme.applyBackground(panel, "panel.background", 0x000000DB);
+        panel.setBorderColor(UITheme.color("panel.border", 0xF2BF4099));
         panel.setBorder(1);
         panel.setBorderEdgeRadius(6, false);
         addChild(panel);
@@ -89,10 +90,10 @@ public abstract class BasePluginOverlay extends OverlayBackPanel {
         closeButton.style.top.set(20, Unit.Pixel);
         closeButton.setSize(34, 34, false);
         closeButton.setBorder(1);
-        closeButton.setBorderColor(0.95f, 0.75f, 0.25f, 0.54f);
+        closeButton.setBorderColor(UITheme.color("close.border", 0xF2BF408A));
         closeButton.setBorderEdgeRadius(4, false);
-        closeButton.setBackgroundColor(0.12f, 0.10f, 0.08f, 0.9f);
-        closeButton.setHoverBackgroundColor(0x611F1AF2);
+        closeButton.setBackgroundColor(UITheme.color("close.background", 0x1F1A14E6));
+        closeButton.setHoverBackgroundColor(UITheme.color("close.hover", 0x611F1AF2));
         UILabel closeLabel = new UILabel("X");
         closeLabel.setPivot(Pivot.MiddleCenter);
         closeLabel.setPosition(50, 50, true);
@@ -110,9 +111,9 @@ public abstract class BasePluginOverlay extends OverlayBackPanel {
         body.setPosition(24, 124, false);
         body.style.width.set(96, Unit.Percent);
         body.style.height.set(bodyHeightPixels(), Unit.Pixel);
-        body.setBackgroundColor(0.08f, 0.08f, 0.08f, 0.55f);
+        UITheme.applyBackground(body, "container.background", 0x1414148C);
         body.setBorder(1);
-        body.setBorderColor(0.95f, 0.75f, 0.25f, 0.48f);
+        body.setBorderColor(UITheme.color("container.border", 0xF2BF407A));
         body.setBorderEdgeRadius(4, false);
         panel.addChild(body);
     }

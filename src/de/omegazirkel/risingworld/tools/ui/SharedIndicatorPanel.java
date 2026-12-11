@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.List;
 
 import net.risingworld.api.assets.TextureAsset;
@@ -105,7 +106,7 @@ public class SharedIndicatorPanel extends OZUIElement {
         element.setBorderEdgeRadius(4, false);
         element.style.backgroundImage.set(icon);
         element.style.backgroundImageScaleMode.set(ScaleMode.ScaleToFit);
-        element.setBackgroundColor(0x00000044);
+        element.setBackgroundColor(UITheme.color("indicator.background", 0x00000044));
         element.setClickable(false);
         return element;
     }

@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -11,6 +12,7 @@ import de.omegazirkel.risingworld.tools.settings.AdminSettingsType;
 import de.omegazirkel.risingworld.tools.settings.PlayerPluginAdminSettings;
 import net.risingworld.api.events.player.ui.PlayerUITextFieldChangeEvent;
 import net.risingworld.api.objects.Player;
+import net.risingworld.api.ui.UIElement;
 import net.risingworld.api.ui.UILabel;
 import net.risingworld.api.ui.UIScrollView;
 import net.risingworld.api.ui.UITextField;
@@ -22,11 +24,12 @@ import net.risingworld.api.ui.style.Font;
 import net.risingworld.api.ui.style.Justify;
 import net.risingworld.api.ui.style.Pivot;
 import net.risingworld.api.ui.style.Position;
+import net.risingworld.api.ui.style.StyleKeyword;
 import net.risingworld.api.ui.style.TextAnchor;
 import net.risingworld.api.ui.style.Unit;
-import net.risingworld.api.ui.style.Wrap;
 
 public class AdminPluginSettingsPanel extends OZUIElement {
+    static final int TEXT_LIMIT = 16384;
     private static final Set<Integer> INTEGER_INPUT_IDS = new HashSet<>();
 
     private final Player uiPlayer;
@@ -67,7 +70,7 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         titleLabel.style.height.set(32, Unit.Pixel);
         titleLabel.setFont(Font.DefaultBold);
         titleLabel.setFontSize(22);
-        titleLabel.setFontColor(0xF4F0E6FF);
+        titleLabel.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         titleLabel.setTextAlign(TextAnchor.MiddleLeft);
         addChild(titleLabel);
 
@@ -92,7 +95,7 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         descLabel.style.height.set(24, Unit.Pixel);
         descLabel.setFont(Font.Default);
         descLabel.setFontSize(14);
-        descLabel.setFontColor(0xC8C0B2FF);
+        descLabel.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         descLabel.setTextAlign(TextAnchor.MiddleLeft);
         addChild(descLabel);
 
@@ -102,7 +105,7 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         content.style.top.set(90, Unit.Pixel);
         content.setSize(92, 78, true);
         content.style.borderTopWidth.set(1);
-        content.style.borderTopColor.set(0x6A5228FF);
+        content.style.borderTopColor.set(UITheme.color("separator.primary", 0x6A5228FF));
         addChild(content);
     }
 
@@ -117,12 +120,13 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         flexWrapper = new OZUIElement();
         flexWrapper.setPosition(0, 0, false);
         flexWrapper.style.width.set(100, Unit.Percent);
-        flexWrapper.style.height.set(100, Unit.Percent);
+        flexWrapper.style.position.set(Position.Relative);
+        flexWrapper.style.height.set(StyleKeyword.Auto);
+        flexWrapper.style.flexShrink.set(0);
         flexWrapper.style.display.set(DisplayStyle.Flex);
         flexWrapper.style.alignContent.set(Align.FlexStart);
         flexWrapper.style.justifyContent.set(Justify.FlexStart);
-        flexWrapper.style.flexDirection.set(FlexDirection.Row);
-        flexWrapper.style.flexWrap.set(Wrap.Wrap);
+        flexWrapper.style.flexDirection.set(FlexDirection.Column);
         settingsContainer.addChild(flexWrapper);
         redrawRows();
 
@@ -142,82 +146,64 @@ public class AdminPluginSettingsPanel extends OZUIElement {
     }
 
     private OZUIElement groupRow(AdminSettingsEntry entry) {
-        OZUIElement row = new OZUIElement();
-        row.setPivot(Pivot.UpperLeft);
-        row.style.width.set(100, Unit.Percent);
-        row.style.height.set(48, Unit.Pixel);
+        OZUIElement row = wrappingRow(48);
         row.style.marginTop.set(8);
-        row.style.marginBottom.set(8);
-        row.setBackgroundColor(0x0F0E0ACC);
+        row.setBackgroundColor(UITheme.color("settings.groupBackground", 0x0F0E0ACC));
         row.style.borderBottomWidth.set(1);
-        row.style.borderBottomColor.set(0xD7AE55AA);
-
-        UILabel label = new UILabel(settingText(entry, "LABEL", entry.getLabel()));
-        label.setPivot(Pivot.UpperLeft);
-        label.style.left.set(8, Unit.Pixel);
-        label.style.top.set(4, Unit.Pixel);
-        label.style.width.set(92, Unit.Percent);
-        label.style.height.set(22, Unit.Pixel);
-        label.setFont(Font.DefaultBold);
-        label.setFontSize(15);
-        label.setFontColor(0xF2C766FF);
-        label.setTextAlign(TextAnchor.MiddleLeft);
-        label.setTextWrap(false);
-        row.addChild(label);
-
-        String descriptionText = settingText(entry, "DESC", entry.getDescription());
-        if (!descriptionText.isBlank()) {
-            UILabel description = new UILabel(descriptionText);
-            description.style.position.set(Position.Absolute);
-            description.setPivot(Pivot.UpperLeft);
-            description.style.left.set(8, Unit.Pixel);
-            description.style.top.set(25, Unit.Pixel);
-            description.style.width.set(92, Unit.Percent);
-            description.style.height.set(18, Unit.Pixel);
-            description.setFontSize(12);
-            description.setFontColor(0xC8C0B2FF);
-            description.setTextAlign(TextAnchor.MiddleLeft);
-            description.setTextWrap(false);
-            row.addChild(description);
+        row.style.borderBottomColor.set(UITheme.color("settings.groupBorder", 0xD7AE55AA));
+        row.addChild(settingLabel(settingText(entry, "LABEL", entry.getLabel()), 92, 15, true, UITheme.color("text.accent", 0xF2C766FF)));
+        String description = settingText(entry, "DESC", entry.getDescription());
+        if (!description.isBlank()) {
+            row.addChild(settingLabel(description, 92, 12, false, UITheme.color("text.muted", 0xC8C0B2FF)));
         }
-
         return row;
     }
 
-    private OZUIElement row(AdminSettingsEntry entry) {
+    private OZUIElement wrappingRow(int minimumHeight) {
         OZUIElement row = new OZUIElement();
         row.setPivot(Pivot.UpperLeft);
+        row.style.position.set(Position.Relative);
         row.style.width.set(100, Unit.Percent);
-        row.style.height.set(rowHeight(entry), Unit.Pixel);
+        row.style.height.set(StyleKeyword.Auto);
+        row.style.minHeight.set(minimumHeight, Unit.Pixel);
+        row.style.flexShrink.set(0);
+        row.style.display.set(DisplayStyle.Flex);
+        row.style.flexDirection.set(FlexDirection.Column);
+        row.style.paddingTop.set(8);
+        row.style.paddingBottom.set(8);
         row.style.marginBottom.set(8);
-        row.setBackgroundColor(0x181713D8);
+        return row;
+    }
+
+    private UILabel settingLabel(String text, int width, int size, boolean heading, int color) {
+        UILabel label = new UILabel(text);
+        label.setPivot(Pivot.UpperLeft);
+        label.style.position.set(Position.Relative);
+        label.style.marginLeft.set(10, Unit.Pixel);
+        label.style.width.set(width, Unit.Percent);
+        label.style.height.set(StyleKeyword.Auto);
+        label.style.flexShrink.set(0);
+        label.setFont(heading ? Font.DefaultBold : Font.Default);
+        label.setFontSize(size);
+        label.setFontColor(color);
+        label.setTextAlign(TextAnchor.UpperLeft);
+        label.setTextWrap(true);
+        return label;
+    }
+
+    private OZUIElement row(AdminSettingsEntry entry) {
+        OZUIElement row = wrappingRow(rowHeight(entry));
+        row.setBackgroundColor(UITheme.color("row.background", 0x181713D8));
         row.setBorder(1);
-        row.setBorderColor(0x7A5D2AFF);
+        row.setBorderColor(UITheme.color("row.border", 0x7A5D2AFF));
 
-        UILabel key = new UILabel(settingText(entry, "LABEL", entry.getLabel()));
-        key.setPivot(Pivot.UpperLeft);
-        key.style.left.set(10, Unit.Pixel);
-        key.style.top.set(8, Unit.Pixel);
-        key.style.width.set(27, Unit.Percent);
-        key.style.height.set(24, Unit.Pixel);
-        key.setFont(Font.DefaultBold);
-        key.setFontSize(13);
-        key.setFontColor(0xF4F0E6FF);
-        key.setTextAlign(TextAnchor.MiddleLeft);
-        key.setTextWrap(false);
-        row.addChild(key);
-
-        UILabel description = new UILabel(rowDescription(entry));
-        description.setPivot(Pivot.UpperLeft);
-        description.style.left.set(10, Unit.Pixel);
-        description.style.top.set(10, Unit.Pixel);
-        description.style.width.set(40, Unit.Percent);
-        description.style.height.set(32, Unit.Pixel);
-        description.setFontSize(12);
-        description.setFontColor(0xC8C0B2FF);
-        description.setTextAlign(TextAnchor.UpperLeft);
-        description.setTextWrap(true);
-        row.addChild(description);
+        UILabel title = settingLabel(settingText(entry, "LABEL", entry.getLabel()), 41, 13, true, UITheme.color("text.primary", 0xF4F0E6FF));
+        title.style.marginBottom.set(4, Unit.Pixel);
+        row.addChild(title);
+        String description = rowDescription(entry);
+        if (!description.isBlank()) {
+            row.addChild(settingLabel(description, 41, 12, false, UITheme.color("text.muted", 0xC8C0B2FF)));
+        }
 
         if (entry.isSensitive()) {
             row.addChild(readOnlyValue(t().get("tc.plugin.settings.hidden", uiPlayer)));
@@ -239,31 +225,81 @@ public class AdminPluginSettingsPanel extends OZUIElement {
             return row;
         }
 
-        UITextField input = input(entry);
+        boolean multiline = entry.getType() == AdminSettingsType.TEXT;
+        if (multiline && entry.getValue().length() > TEXT_LIMIT) {
+            UILabel warning = settingLabel(t().get("tc.plugin.settings.text.storedTooLong", uiPlayer)
+                    .replace("PH_COUNT", Integer.toString(entry.getValue().length()))
+                    .replace("PH_LIMIT", Integer.toString(TEXT_LIMIT)), 49, 12, false, UITheme.color("text.accent", 0xF2C766FF));
+            warning.style.position.set(Position.Absolute);
+            warning.style.left.set(46, Unit.Percent);
+            warning.style.top.set(12, Unit.Pixel);
+            row.addChild(warning);
+            return row;
+        }
+
+        TextEditor textEditor = multiline ? new TextEditor(entry.getValue()) : null;
+        UITextField input = input(entry, textEditor);
         row.addChild(input);
-        OZUIElement saveButton = actionButton(t().get("tc.plugin.settings.save", uiPlayer));
+        if (textEditor != null) row.addChild(textEditor.counter);
+        AdvancedButton saveButton = actionButton(t().get(
+                textEditor == null ? "tc.plugin.settings.save" : "tc.plugin.settings.text.edit", uiPlayer));
         saveButton.setPivot(Pivot.MiddleRight);
         saveButton.setAbsolute();
-        saveButton.style.right.set(1, Unit.Pixel);
+        saveButton.style.right.set(2, Unit.Percent);
+        saveButton.style.maxWidth.set(22, Unit.Percent);
         saveButton.style.top.set(50, Unit.Percent);
-        saveButton.setClickAction(event -> input.getCurrentText(uiPlayer, value -> {
-            if (!isValidValue(entry, value)) {
-                uiPlayer.sendTextMessage(t().get("tc.plugin.settings.invalid", uiPlayer)
-                        .replace("PH_SETTING_KEY", entry.getKey()));
-                return;
-            }
-            if (entry.write(writeValue(entry, value))) {
-                adminSettings.reload();
-                uiPlayer.sendTextMessage(t().get("tc.plugin.settings.saved", uiPlayer)
-                        .replace("PH_SETTING_KEY", entry.getKey()));
-            } else {
-                uiPlayer.sendTextMessage(t().get("tc.plugin.settings.save.failed", uiPlayer)
-                        .replace("PH_SETTING_KEY", entry.getKey()));
-            }
-        }));
+        saveButton.setClickAction(event -> {
+            if (!uiPlayer.isAdmin() || event.getPlayer() != uiPlayer) return;
+            input.getCurrentText(uiPlayer, value -> {
+                if (!uiPlayer.isAdmin() || !isAttachedToOverlay(row)) return;
+                if (textEditor != null && !textEditor.editing) {
+                    if (!sameText(textEditor.savedValue, value)) {
+                        uiPlayer.sendTextMessage(t().get("tc.plugin.settings.text.incomplete", uiPlayer));
+                        return;
+                    }
+                    textEditor.editing = true;
+                    textEditor.setReadOnly(false);
+                    saveButton.setText(t().get("tc.plugin.settings.save", uiPlayer));
+                    return;
+                }
+                if (textEditor != null && value != null && value.length() > TEXT_LIMIT) {
+                    uiPlayer.sendTextMessage(t().get("tc.plugin.settings.text.tooLong", uiPlayer)
+                            .replace("PH_LIMIT", Integer.toString(TEXT_LIMIT)));
+                    return;
+                }
+                if (textEditor != null) {
+                    if (sameText(textEditor.savedValue, value)) return;
+                    if (!textEditor.hasConfirmedEdit(value)) {
+                        uiPlayer.sendTextMessage(t().get("tc.plugin.settings.text.unconfirmed", uiPlayer));
+                        return;
+                    }
+                }
+                if (!isValidValue(entry, value)) {
+                    uiPlayer.sendTextMessage(t().get("tc.plugin.settings.invalid", uiPlayer)
+                            .replace("PH_SETTING_KEY", entry.getKey()));
+                    return;
+                }
+                if (entry.write(value)) {
+                    if (textEditor != null) textEditor.savedValue = value;
+                    adminSettings.reload();
+                    uiPlayer.sendTextMessage(t().get("tc.plugin.settings.saved", uiPlayer)
+                            .replace("PH_SETTING_KEY", entry.getKey()));
+                } else {
+                    uiPlayer.sendTextMessage(t().get("tc.plugin.settings.save.failed", uiPlayer)
+                            .replace("PH_SETTING_KEY", entry.getKey()));
+                }
+            });
+        });
         row.addChild(saveButton);
 
         return row;
+    }
+
+    private boolean isAttachedToOverlay(UIElement row) {
+        for (UIElement parent = row.getParent(); parent != null; parent = parent.getParent()) {
+            if (parent == this) return getParent() != null;
+        }
+        return false;
     }
 
     private int rowHeight(AdminSettingsEntry entry) {
@@ -318,7 +354,8 @@ public class AdminPluginSettingsPanel extends OZUIElement {
 
     private SwitchButton booleanSwitch(AdminSettingsEntry entry) {
         boolean currentValue = Boolean.parseBoolean(entry.getValue());
-        SwitchButton toggle = new SwitchButton(currentValue, newValue -> {
+        SwitchButton toggle = new SwitchButton(currentValue, t().get("tc.ui.btn.off", uiPlayer),
+                t().get("tc.ui.btn.on", uiPlayer), newValue -> {
             if (entry.write(Boolean.toString(newValue))) {
                 adminSettings.reload();
                 uiPlayer.sendTextMessage(t().get("tc.plugin.settings.saved", uiPlayer)
@@ -335,30 +372,74 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         return toggle;
     }
 
-    private UITextField input(AdminSettingsEntry entry) {
-        UITextField input = new UITextField(entry.getValue());
-        input.setPivot(Pivot.MiddleRight);
+    private UITextField input(AdminSettingsEntry entry, TextEditor textEditor) {
+        UITextField input = textEditor == null ? new UITextField(entry.getValue()) : textEditor;
+        input.setPivot(textEditor == null ? Pivot.MiddleLeft : Pivot.UpperLeft);
         input.style.position.set(Position.Absolute);
-        input.style.right.set(50, Unit.Pixel);
-        input.style.top.set(50, Unit.Percent);
-        input.style.width.set(25, Unit.Percent);
+        input.style.left.set(46, Unit.Percent);
+        if (textEditor == null) {
+            input.style.top.set(50, Unit.Percent);
+        } else {
+            input.style.top.set(12, Unit.Pixel);
+        }
+        input.style.width.set(28, Unit.Percent);
         input.style.height.set(entry.getType() == AdminSettingsType.TEXT ? 104 : 34, Unit.Pixel);
         input.setFontSize(13);
-        input.setFontColor(0xF4F0E6FF);
-        input.setMaxCharacters(entry.getType() == AdminSettingsType.TEXT ? 4000
+        input.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
+        input.setMaxCharacters(entry.getType() == AdminSettingsType.TEXT ? TEXT_LIMIT + 1
                 : entry.getType() == AdminSettingsType.STRING ? 160 : 24);
         input.setMultiLine(entry.getType() == AdminSettingsType.TEXT);
-        input.setBackgroundColor(0x10100EE8);
+        input.setBackgroundColor(UITheme.color("input.background", 0x10100EE8));
         input.setBorder(1);
-        input.setBorderColor(0x5E4A25FF);
+        input.setBorderColor(UITheme.color("input.border", 0x5E4A25FF));
         if (entry.getType() == AdminSettingsType.INTEGER) {
             registerIntegerInput(input);
         }
         return input;
     }
 
+    private final class TextEditor extends UITextField {
+        private final UILabel counter;
+        private boolean editing;
+        private String savedValue;
+        private String confirmedEdit;
+
+        private TextEditor(String stored) {
+            super(stored);
+            savedValue = stored;
+            setReadOnly(true);
+            counter = settingLabel("", 28, 12, false, UITheme.color("text.muted", 0xC8C0B2FF));
+            counter.style.position.set(Position.Absolute);
+            counter.style.marginLeft.set(0, Unit.Pixel);
+            counter.style.left.set(46, Unit.Percent);
+            counter.style.top.set(120, Unit.Pixel);
+            updateCount(stored);
+        }
+
+        private void recordEdit(Player player, String value) {
+            if (player != uiPlayer || !player.isAdmin() || !editing) return;
+            confirmedEdit = value;
+            updateCount(value);
+        }
+
+        private void updateCount(String value) {
+            counter.setText(t().get("tc.plugin.settings.text.counter", uiPlayer)
+                    .replace("PH_COUNT", Integer.toString(nullSafe(value).length()))
+                    .replace("PH_LIMIT", Integer.toString(TEXT_LIMIT)));
+        }
+
+        private boolean hasConfirmedEdit(String value) {
+            // Merely opening the native field must never save a client-side truncation.
+            return confirmedEdit != null && confirmedEdit.equals(value);
+        }
+    }
+
     public static void handleTextFieldChange(PlayerUITextFieldChangeEvent event) {
         if (event == null || event.getUITextField() == null) {
+            return;
+        }
+        if (event.getUITextField() instanceof TextEditor textEditor) {
+            textEditor.recordEdit(event.getPlayer(), event.getNewText());
             return;
         }
         synchronized (INTEGER_INPUT_IDS) {
@@ -388,13 +469,13 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         value.style.width.set(25, Unit.Percent);
         value.style.height.set(34, Unit.Pixel);
         value.setFontSize(13);
-        value.setFontColor(0xD8D0C0FF);
+        value.setFontColor(UITheme.color("text.secondary", 0xD8D0C0FF));
         value.setTextAlign(TextAnchor.MiddleLeft);
         value.setTextWrap(false);
         return value;
     }
 
-    private OZUIElement actionButton(String label) {
+    private AdvancedButton actionButton(String label) {
         AdvancedButton button = AdvancedButtonFactory.defaultButton(label, null);
         button.setSize(92, 32, false);
         return button;
@@ -406,7 +487,7 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         label.style.width.set(90, Unit.Percent);
         label.style.height.set(40, Unit.Pixel);
         label.setFontSize(15);
-        label.setFontColor(0xC8C0B2FF);
+        label.setFontColor(UITheme.color("text.muted", 0xC8C0B2FF));
         label.setTextAlign(TextAnchor.MiddleLeft);
         label.setTextWrap(true);
         return label;
@@ -471,6 +552,9 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         if (value == null) {
             return false;
         }
+        if (entry.getType() == AdminSettingsType.TEXT) {
+            return value.length() <= TEXT_LIMIT;
+        }
         if (entry.getType() == AdminSettingsType.BOOLEAN) {
             return "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value);
         }
@@ -495,13 +579,6 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         return true;
     }
 
-    private String writeValue(AdminSettingsEntry entry, String value) {
-        if (entry.getType() != AdminSettingsType.TEXT) {
-            return value;
-        }
-        return value.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\\n");
-    }
-
     private static String integerInputText(String value) {
         String text = nullSafe(value);
         StringBuilder sanitized = new StringBuilder();
@@ -514,6 +591,11 @@ public class AdminPluginSettingsPanel extends OZUIElement {
             }
         }
         return sanitized.toString();
+    }
+
+    static boolean sameText(String first, String second) {
+        return first != null && second != null
+                && first.replace("\r\n", "\n").equals(second.replace("\r\n", "\n"));
     }
 
     private static String nullSafe(String value) {

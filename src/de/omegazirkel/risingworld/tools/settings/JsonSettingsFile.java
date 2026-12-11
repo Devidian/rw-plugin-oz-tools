@@ -112,6 +112,26 @@ public final class JsonSettingsFile {
         }
     }
 
+    static void updateValueAtomically(Path file, String path, String value) throws IOException {
+        JsonObject root = new JsonObject();
+        if (Files.exists(file)) {
+            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                JsonElement parsed = JsonParser.parseReader(reader);
+                if (!parsed.isJsonObject()) throw new IOException("Settings root must be a JSON object: " + file);
+                root = parsed.getAsJsonObject();
+            } catch (com.google.gson.JsonParseException ex) {
+                throw new IOException("Invalid JSON settings: " + file, ex);
+            }
+        }
+        JsonObject parent = settingParent(root, path);
+        String key = path.substring(path.lastIndexOf('.') + 1);
+        JsonElement previous = parent.get(key);
+        JsonPrimitive inferred = primitive(value);
+        boolean stringSetting = previous != null && previous.isJsonPrimitive() && previous.getAsJsonPrimitive().isString();
+        parent.add(key, stringSetting || !inferred.getAsString().equals(value) ? new JsonPrimitive(value) : inferred);
+        writeJsonAtomically(file, root);
+    }
+
     /** Copies a JSON settings document without flattening typed arrays. */
     public static void copyAtomically(Path source, Path target) throws IOException {
         Path directory = target.toAbsolutePath().getParent();
@@ -270,6 +290,10 @@ public final class JsonSettingsFile {
     }
 
     private static void put(JsonObject root, String path, String value) {
+        settingParent(root, path).add(path.substring(path.lastIndexOf('.') + 1), primitive(value));
+    }
+
+    private static JsonObject settingParent(JsonObject root, String path) {
         String[] segments = path.split("\\.");
         JsonObject current = root;
         for (int i = 0; i < segments.length - 1; i++) {
@@ -280,7 +304,7 @@ public final class JsonSettingsFile {
                 current = nested;
             } else current = child.getAsJsonObject();
         }
-        current.add(segments[segments.length - 1], primitive(value));
+        return current;
     }
 
     private static JsonPrimitive primitive(String value) {
@@ -293,7 +317,8 @@ public final class JsonSettingsFile {
             // Decimal values are intentionally parsed only after integral values.
         }
         try {
-            return new JsonPrimitive(Double.parseDouble(value));
+            double decimal = Double.parseDouble(value);
+            return Double.isFinite(decimal) ? new JsonPrimitive(decimal) : new JsonPrimitive(value);
         } catch (NumberFormatException ignored) {
             return new JsonPrimitive(value);
         }

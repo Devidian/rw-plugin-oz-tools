@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -81,12 +82,12 @@ public abstract class AdvancedBaseButton extends OZUIElement {
         boolean stateChanged = currentState != state;
         currentState = state;
         AdvancedButtonState defaults = states.get(State.DEFAULT);
-        button.setBorderColor(value(definition.borderColor(), defaults.borderColor(), 0x00000088));
-        button.setBackgroundColor(value(definition.backgroundColor(), defaults.backgroundColor(), 0x444444FF));
-        button.setHoverBorderColor(value(definition.hoverBorderColor(), defaults.hoverBorderColor(), 0x000000AA));
+        button.setBorderColor(value(definition.borderColor(), defaults.borderColor(), UITheme.color("button.legacy.border", 0x00000088)));
+        button.setBackgroundColor(value(definition.backgroundColor(), defaults.backgroundColor(), UITheme.color("button.legacy.background", 0x444444FF)));
+        button.setHoverBorderColor(value(definition.hoverBorderColor(), defaults.hoverBorderColor(), UITheme.color("button.legacy.hoverBorder", 0x000000AA)));
         button.setHoverBorderWidth(1);
-        button.setHoverBackgroundColor(value(definition.hoverBackgroundColor(), defaults.hoverBackgroundColor(), 0x555555FF));
-        label.setFontColor(value(definition.textColor(), defaults.textColor(), 0xFFFFFFFF));
+        button.setHoverBackgroundColor(value(definition.hoverBackgroundColor(), defaults.hoverBackgroundColor(), UITheme.color("button.legacy.hoverBackground", 0x555555FF)));
+        label.setFontColor(value(definition.textColor(), defaults.textColor(), UITheme.color("button.legacy.text", 0xFFFFFFFF)));
         label.setText(value(definition.label(), defaults.label(), ""));
         callback = definition.callback() != null ? definition.callback() : defaults.callback();
         applyClickableState();
@@ -97,6 +98,14 @@ public abstract class AdvancedBaseButton extends OZUIElement {
             super.removeChild(button);
             super.addChild(button);
         }
+    }
+
+    void setLabelFontSize(int size) {
+        label.setFontSize(size);
+    }
+
+    void setLabelWrap(boolean wrap) {
+        label.setTextWrap(wrap);
     }
 
     public final void setText(String text) {

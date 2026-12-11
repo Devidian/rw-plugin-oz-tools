@@ -35,6 +35,7 @@ import de.omegazirkel.risingworld.tools.settings.PlayerPluginAdminSettings;
 import de.omegazirkel.risingworld.tools.ui.AdminPluginSettingsPanel;
 import de.omegazirkel.risingworld.tools.ui.AssetManager;
 import de.omegazirkel.risingworld.tools.ui.InventoryOverlayPanel;
+import de.omegazirkel.risingworld.tools.ui.ItemInspectorPanel;
 import de.omegazirkel.risingworld.tools.ui.PlayerPluginSettingsOverlay;
 import de.omegazirkel.risingworld.tools.ui.PluginInfoStatusProviders;
 import de.omegazirkel.risingworld.tools.ui.PluginMenuManager;
@@ -80,6 +81,7 @@ class OZToolsRuntime extends Plugin {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
                 InventoryOverlayPanel.removeMenu(player);
+                ItemInspectorPanel.clear(player);
                 player.hideInventory();
                 player.closeAllActiveUIWindows();
             }
@@ -153,6 +155,11 @@ class OZToolsRuntime extends Plugin {
         if (actions != null) actions.checkPluginUpdates(player, onCompleted);
     }
 
+    public static void refreshPluginCatalog(Player player, Runnable onCompleted) {
+        PluginUpdateActions actions = updateActions();
+        if (actions != null) actions.refreshPluginCatalog(player, onCompleted);
+    }
+
     public static void checkPluginUpdate(String pluginName, Player player, Runnable onCompleted) {
         PluginUpdateActions actions = updateActions();
         if (actions != null) actions.checkPluginUpdate(pluginName, player, onCompleted);
@@ -221,6 +228,7 @@ class OZToolsRuntime extends Plugin {
         name = this.getDescription("name");
         s = PluginSettings.getInstance((OZTools) this);
         s.initSettings();
+        de.omegazirkel.risingworld.tools.ui.theme.UITheme.initialize(Path.of(getPath()), s.uiTheme);
         configureThreadDiagnostics();
         t = I18n.getInstance(this);
         AssetManager.loadDefaultIcons((OZTools) this);
@@ -313,7 +321,10 @@ class OZToolsRuntime extends Plugin {
         PlayerPluginSettingsOverlay.registerPlayerPluginData(new ToolsPlayerPluginData(getDescription("version")));
         PlayerPluginSettingsOverlay.registerPlayerPluginAdminSettings(
                 new PlayerPluginAdminSettings(getDescription("name"), getDescription("version"),
-                        () -> s.adminSettingsEntries(), s::initSettings));
+                        () -> s.adminSettingsEntries(), () -> {
+                            s.initSettings();
+                            de.omegazirkel.risingworld.tools.ui.theme.UITheme.load(s.uiTheme);
+                        }));
         PluginInfoStatusProviders.registerProvider(
                 new ToolsPluginInfoStatusProvider(getDescription("name"), getDescription("version"), pluginCMD));
         Player[] connectedPlayers = Server.getAllPlayers();
@@ -322,6 +333,7 @@ class OZToolsRuntime extends Plugin {
                 if (player != null && player.isConnected()) {
                     InventoryOverlayPanel.remove(player);
                     InventoryOverlayPanel.removeMenu(player);
+                    ItemInspectorPanel.clear(player);
                     player.hideInventory();
                 }
             }
@@ -342,6 +354,7 @@ class OZToolsRuntime extends Plugin {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
                 InventoryOverlayPanel.removeMenu(player);
+                ItemInspectorPanel.clear(player);
                 player.hideInventory();
                 player.closeAllActiveUIWindows();
             }
@@ -437,16 +450,19 @@ class OZToolsRuntime extends Plugin {
     }
 
     public void onPlayerDisconnect(PlayerDisconnectEvent event) {
+        ItemInspectorPanel.clear(event.getPlayer());
         if (event.getPlayer() != null) event.getPlayer().deleteAttribute("tools.privacy.loginNoticeShown");
     }
 
     public void onPlayerToggleInventory(PlayerToggleInventoryEvent event) {
-        if (activeTools != this) return;
+        if (activeTools != this || event.isCancelled()) return;
         Player player = event.getPlayer();
         if (event.isVisible() && event.getStorage() == null) {
             SharedIndicatorManager.hide(player);
             InventoryOverlayPanel.show(player);
+            ItemInspectorPanel.inventoryOpened(player);
         } else {
+            ItemInspectorPanel.inventoryClosed(player);
             InventoryOverlayPanel.remove(player);
             SharedIndicatorManager.refresh(player);
         }
@@ -524,6 +540,7 @@ class OZToolsRuntime extends Plugin {
 
     public void onSettingsChanged(Path settingsPath) {
         s.initSettings(settingsPath.toString());
+        de.omegazirkel.risingworld.tools.ui.theme.UITheme.load(s.uiTheme);
         de.omegazirkel.risingworld.tools.WSClientEndpoint.refreshGlobalAccess();
         configureThreadDiagnostics();
         if (gameConnectorService != null) {

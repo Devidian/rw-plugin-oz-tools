@@ -30,6 +30,12 @@ This plugin has a set of utilities and libs used by different Plugins.
 
 The admin settings panel renders selection settings, including log levels, in a compact button grid.
 
+- The Plugin Manager (`/ozt config`) shows the [OZ catalog](src/main/resources/plugin-catalog.json) in dependency-oriented display order. **Others** includes installed non-OZ plugins and entries offered by the external catalog. Each player can choose 5, 10, or 15 plugins per page under Tools Player Settings. The default is 15.
+- Administrators can check, install, update, reinstall, and uninstall supported plugins. **Refresh catalog** reloads the catalog so new entries become visible. **Check for updates** queries plugin releases. Public external GitHub repositories are enabled. The former `allowExternalPluginRepositories` setting has been retired and old values are ignored. The named external catalog validates each package against the expected plugin identity and version. Uninstallation moves the complete plugin directory to `Plugins/.oz-uninstalled/` for recovery.
+- The **Plugin Settings** tab supports multiline TEXT values through 16384 UTF-16 units, including markup. **Edit** checks that the game returned the full stored value before enabling input. Values above the limit can be edited in the settings file.
+- Server administrators can customize shared UI colors and backgrounds with [UI themes](docs/ui-themes.md). Reopen the UI after selecting a theme.
+- Administrators can enable **Show Inspector** under Tools Player Settings. Drag an inventory item onto the inspector and select **Inspect**. The item returns to its inventory slot, and the separate result window shows public item properties and copyable diagnostics. Closing the inventory clears the selection.
+
 ## Core Features
 
 - Plugin Translation (i18n)

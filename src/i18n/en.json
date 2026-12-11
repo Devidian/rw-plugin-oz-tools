@@ -1,5 +1,42 @@
 {
   "tc": {
+    "itemInspector": {
+      "title": "Item Inspector",
+      "drop": "Drop item here",
+      "stale": "Select an item again",
+      "inspect": "Inspect",
+      "unavailable": "Unavailable",
+      "name": "Internal name",
+      "localizedName": "Display name",
+      "typeId": "Type ID",
+      "variant": "Variant",
+      "status": "Status",
+      "value": "Value",
+      "modifier": "Modifier",
+      "durability": "Durability",
+      "stack": "Stack size",
+      "maxStack": "Maximum stack size",
+      "slot": "Inventory slot",
+      "slotType": "Slot type",
+      "constructionId": "Construction ID",
+      "constructionName": "Construction name",
+      "color": "Color",
+      "size": "Dimensions",
+      "infoId": "Info ID",
+      "objectId": "Object ID",
+      "objectName": "Object name",
+      "clothingId": "Clothing ID",
+      "clothingName": "Clothing name",
+      "blueprintId": "Blueprint ID",
+      "blueprintName": "Blueprint name",
+      "creatorName": "Creator",
+      "creatorUid": "Creator UID",
+      "created": "Creation timestamp",
+      "constructions": "Construction elements",
+      "plants": "Plants",
+      "objects": "Objects",
+      "total": "Total elements"
+    },
     "privacy": {
       "erasure": {
         "title": "Delete player data",
@@ -61,7 +98,8 @@
     },
     "plugin": {
       "external": {
-        "github": "PH_PLUGIN_NAME is an external plugin. Its release notes are available on the Release notes tab. In-game updates require an approved external repository and a GitHub release URL in plugin.yml (website).",
+        "catalog": "PH_PLUGIN_NAME is available from the external catalog. Admins can install and update it in-game.",
+        "github": "PH_PLUGIN_NAME is an external plugin. Release notes and update actions use the GitHub repository declared in plugin.yml (website).",
         "no": {
           "github": "PH_PLUGIN_NAME is an external plugin. In-game updates are unavailable because plugin.yml (website) does not contain a valid GitHub release URL."
         }
@@ -91,7 +129,15 @@
           "failed": "Could not save PH_SETTING_KEY."
         },
         "saved": "Saved PH_SETTING_KEY and reloaded settings.",
-        "title": "PluginSettings for PH_PLUGIN_NAME"
+        "text": {
+          "counter": "PH_COUNT / PH_LIMIT",
+          "edit": "Edit",
+          "incomplete": "The game did not return the full stored value. Edit this value in the settings file.",
+          "tooLong": "This value exceeds the limit of PH_LIMIT characters.",
+          "storedTooLong": "This stored value has PH_COUNT characters. The in-game editor supports up to PH_LIMIT. Edit this value in the settings file.",
+          "unconfirmed": "The editor could not confirm the changed value. The setting was not saved."
+        },
+        "title": "Plugin Settings for PH_PLUGIN_NAME"
       },
       "update": {
         "windows": {
@@ -170,15 +216,13 @@
       "title": "Plugin Settings for PH_PLUGIN_NAME"
     },
     "setting": {
+      "appearance": {"label": "Appearance"},
+      "ui": {"theme": {"label": "UI theme", "desc": "Choose a theme from the OZ Tools themes directory. Open the UI again to see the selected theme."}},
       "externaldata": { "label": "External data connections", "desc": "OZ plugin connections to external services." },
       "web_usewebsockets": { "label": "Use WebSockets", "desc": "Allow OZ plugins to connect to external WebSocket services." },
       "web_allowroutes": { "label": "Expose plugin web routes", "desc": "Allow OZ plugin routes on the game webserver. Individual route settings still apply." },
       "privacy_rejectaction": { "label": "When approval is declined", "desc": "Players may continue playing. Optionally show a warning at every login.", "option": { "allow": "Allow", "warn": "Warn" } },
       "allowwindowsupdate": { "label": "Allow Windows updates", "desc": "Allows plugin updates on Windows servers when files are not locked." },
-      "allowexternalpluginrepositories": {
-        "desc": "Allow compatible public GitHub repositories outside OZ.",
-        "label": "Allow external repositories"
-      },
       "automaticpluginupdatecheck": {
         "desc": "Checks public GitHub releases after server startup.",
         "label": "Automatic update check"
@@ -231,7 +275,7 @@
     "tab": {
       "data": "Saved Data",
       "plugin": {
-        "settings": "PluginSettings"
+        "settings": "Plugin Settings"
       },
       "release": {
         "notes": "Release notes"
@@ -240,7 +284,18 @@
         "data": "External data processing",
         "notes": "Notes"
       },
-      "settings": "Settings"
+      "catalog": {
+        "refresh": "Refresh catalog",
+        "refreshed": "Plugin catalog refreshed.",
+        "refreshFailed": "Could not refresh the plugin catalog. The previous catalog remains available.",
+        "adminOnly": "PH_ACTION (admin only)",
+        "oz": "OZ Catalog",
+        "others": "Others",
+        "previous": "Previous page",
+        "next": "Next page",
+        "empty": "No plugins in this category."
+      },
+      "settings": "Player Settings"
     },
     "tools": {
       "icon": {
@@ -256,11 +311,13 @@
         }
       },
       "language": {
-        "custom": "Custom language",
-        "game": "Game language",
-        "system": "System language"
+        "custom": "Custom",
+        "game": "Game",
+        "system": "System"
       },
       "setting": {
+        "inspector": "Show Inspector",
+        "plugin": {"page": {"size": "Plugins per page"}},
         "icon": {
           "style": {
             "global": "Global icon style"

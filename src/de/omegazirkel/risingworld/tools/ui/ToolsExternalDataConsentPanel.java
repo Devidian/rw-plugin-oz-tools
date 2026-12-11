@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.Locale;
 
 import de.omegazirkel.risingworld.OZTools;
@@ -55,9 +56,9 @@ public final class ToolsExternalDataConsentPanel extends BasePlayerPluginSetting
 
         OZUIElement row = new OZUIElement();
         row.setPivot(Pivot.UpperLeft);
-        row.setBackgroundColor(0x181713D8);
+        row.setBackgroundColor(UITheme.color("row.background", 0x181713D8));
         row.setBorder(1);
-        row.setBorderColor(0x7A5D2AFF);
+        row.setBorderColor(UITheme.color("row.border", 0x7A5D2AFF));
         row.style.marginBottom.set(12);
         row.style.width.set(100, Unit.Percent);
         row.style.height.set(240, Unit.Pixel);
@@ -74,9 +75,9 @@ public final class ToolsExternalDataConsentPanel extends BasePlayerPluginSetting
                 + text(player, "tc.privacy.status." + status.name().toLowerCase(Locale.ROOT)), 155, 24, true);
         decision.setFontSize(13);
         decision.setFontColor(switch (status) {
-            case PENDING -> 0xD7AE55FF;
-            case ACCEPTED -> 0x73D89CFF;
-            case DECLINED -> 0xE88787FF;
+            case PENDING -> UITheme.color("text.warning", 0xD7AE55FF);
+            case ACCEPTED -> UITheme.color("text.positive", 0x73D89CFF);
+            case DECLINED -> UITheme.color("text.negative", 0xE88787FF);
         });
         row.addChild(decision);
 
@@ -114,7 +115,7 @@ public final class ToolsExternalDataConsentPanel extends BasePlayerPluginSetting
         label.style.width.set(94, Unit.Percent);
         label.style.height.set(height, Unit.Pixel);
         label.setFont(bold ? Font.DefaultBold : Font.Default);
-        label.setFontColor(0xF4F0E6FF);
+        label.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         label.setTextAlign(TextAnchor.UpperLeft);
         label.setTextWrap(true);
         return label;

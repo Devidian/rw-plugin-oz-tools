@@ -11,6 +11,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.net.http.HttpHeaders;
 import java.util.Map;
+import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 
 import org.junit.Test;
 
@@ -70,6 +74,61 @@ public class PluginUpdateServiceTest {
         assertTrue(PluginUpdateService.managedPluginNames().contains("OZ - Bosses"));
         assertTrue(PluginUpdateService.managedPluginNames().contains("OZ - Factions"));
         assertTrue(PluginUpdateService.managedPluginNames().contains("OZ - Stargate"));
+    }
+
+    @Test
+    public void exposesCatalogOrderAndSeparatesNonOzEntries() {
+        assertEquals(List.of("OZ - Tools", "OZ - Events", "OZ - Wallet"),
+                PluginUpdateService.ozCatalogPluginNames().stream().limit(3).toList());
+        assertEquals(List.of("RespawnNpc", "RespawnChest", "RepairChest", "EggAlarm"),
+                List.copyOf(PluginUpdateService.externalCatalogPluginNames()));
+        assertTrue(PluginUpdateService.isExternalCatalogPlugin("RepairChest"));
+        assertFalse(PluginUpdateService.managedPluginNames().contains("RepairChest"));
+    }
+
+    @Test
+    public void legacyRemoteRefreshHonorsOzMembershipAndRetainsBundledOrderAndExternalEntries() throws Exception {
+        var merged = PluginUpdateService.refreshedCatalog("""
+                {"schemaVersion":1,"plugins":[
+                  {"name":"New","repository":"Devidian/rw-plugin-oz-new","directory":"New"},
+                  {"name":"OZ - Events","repository":"Devidian/rw-plugin-oz-events","directory":"OZEvents"},
+                  {"name":"OZ - Tools","repository":"Devidian/rw-plugin-oz-tools","directory":"OZTools"}]}
+                """);
+        assertEquals(List.of("OZ - Tools", "OZ - Events", "New", "RespawnNpc", "RespawnChest", "RepairChest", "EggAlarm"),
+                List.copyOf(merged.keySet()));
+        assertTrue(PluginUpdateService.isTrustedRepository(merged.get("RepairChest"), "mahagst/rw-repair-chest"));
+        assertFalse(PluginUpdateService.isTrustedRepository(merged.get("RepairChest"), "other/rw-repair-chest"));
+        assertTrue(PluginUpdateService.isTrustedRepository(null, "another/installed-plugin"));
+        assertFalse(PluginUpdateService.isTrustedRepository(null, null));
+    }
+
+    @Test
+    public void requiresConfiguredExternalAssetAndMatchingPackagedIdentity() throws Exception {
+        var assets = JsonParser.parseString("""
+                {"assets":[{"name":"Sources.zip","browser_download_url":"first"},
+                           {"name":"Test.zip","browser_download_url":"verified"}]}
+                """).getAsJsonObject();
+        assertEquals("verified", PluginUpdateService.selectZipAsset(assets, "Test.zip"));
+        org.junit.Assert.assertThrows(IOException.class, () -> PluginUpdateService.selectZipAsset(assets, "Changed.zip"));
+        var entry = new PluginUpdateService.CatalogEntry("example/test", "Test", "Test.zip", "Test.jar");
+        Path root = Files.createTempDirectory("external-plugin");
+        try {
+            Path source = Files.createDirectory(root.resolve("Test"));
+            try (var jar = new JarOutputStream(Files.newOutputStream(source.resolve("Test.jar")))) {
+                jar.putNextEntry(new JarEntry("resources/plugin.yml"));
+                jar.write("name: Test\nversion: 1.0.0\n".getBytes(StandardCharsets.UTF_8));
+            }
+            PluginUpdateService.validateExternalPackage(root, source, entry, "Test", "v1.0.0");
+            org.junit.Assert.assertThrows(IOException.class,
+                    () -> PluginUpdateService.validateExternalPackage(root, source, entry, "Other", "v1.0.0"));
+            org.junit.Assert.assertThrows(IOException.class,
+                    () -> PluginUpdateService.validateExternalPackage(root, source, entry, "Test", "v2"));
+            Files.createFile(source.resolve("Other.jar"));
+            org.junit.Assert.assertThrows(IOException.class,
+                    () -> PluginUpdateService.validateExternalPackage(root, source, entry, "Test", "v1.0.0"));
+        } finally {
+            PluginUpdateService.deleteTree(root);
+        }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package de.omegazirkel.risingworld.tools.ui;
 
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import de.omegazirkel.risingworld.OZTools;
 import de.omegazirkel.risingworld.tools.I18n;
 import net.risingworld.api.objects.Player;
@@ -83,7 +84,7 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         label.style.minHeight.set(100, Unit.Percent);
         label.setFont(Font.Default);
         label.setFontSize(14);
-        label.setFontColor(0xF4F0E6FF);
+        label.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         label.setTextAlign(TextAnchor.UpperLeft);
         label.setTextWrap(true);
         return label;
@@ -107,8 +108,8 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         panel.setPosition(50, 50, true);
         panel.style.width.set(PANEL_SIZE_PIXELS, Unit.Pixel);
         panel.style.height.set(PANEL_SIZE_PIXELS, Unit.Pixel);
-        panel.setBackgroundColor(0, 0, 0, 0.86f);
-        panel.setBorderColor(0.95f, 0.75f, 0.25f, 0.6f);
+        UITheme.applyBackground(panel, "panel.background", 0x000000DB);
+        panel.setBorderColor(UITheme.color("panel.border", 0xF2BF4099));
         panel.setBorder(1);
         panel.setBorderEdgeRadius(6, false);
         addChild(panel);
@@ -129,7 +130,7 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         title.style.height.set(34, Unit.Pixel);
         title.setFont(Font.DefaultBold);
         title.setFontSize(24);
-        title.setFontColor(0xF4F0E6FF);
+        title.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         title.setTextAlign(TextAnchor.MiddleLeft);
         title.setTextWrap(false);
         panel.addChild(title);
@@ -142,18 +143,18 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         closeButton.style.top.set(18, Unit.Pixel);
         closeButton.setSize(34, 34, false);
         closeButton.setBorder(1);
-        closeButton.setBorderColor(0.95f, 0.75f, 0.25f, 0.54f);
-        closeButton.setHoverBorderColor(0xD7AE55FF);
+        closeButton.setBorderColor(UITheme.color("close.border", 0xF2BF408A));
+        closeButton.setHoverBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
         closeButton.setBorderEdgeRadius(4, false);
-        closeButton.setBackgroundColor(0.12f, 0.10f, 0.08f, 0.9f);
-        closeButton.setHoverBackgroundColor(0x611F1AF2);
+        closeButton.setBackgroundColor(UITheme.color("close.background", 0x1F1A14E6));
+        closeButton.setHoverBackgroundColor(UITheme.color("close.hover", 0x611F1AF2));
         UILabel closeLabel = new UILabel("X");
         closeLabel.setPivot(Pivot.MiddleCenter);
         closeLabel.setPosition(50, 50, true);
         closeLabel.setSize(100, 100, true);
         closeLabel.setFont(Font.DefaultBold);
         closeLabel.setFontSize(18);
-        closeLabel.setFontColor(0xF4F0E6FF);
+        closeLabel.setFontColor(UITheme.color("text.primary", 0xF4F0E6FF));
         closeLabel.setTextAlign(TextAnchor.MiddleCenter);
         closeButton.addChild(closeLabel);
         panel.addChild(closeButton);
@@ -167,9 +168,9 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
     private OZUIElement tab(String label, float x, Tab tab) {
         boolean active = activeTab == tab;
         AdvancedButton tabButton = AdvancedButtonFactory.custom(new AdvancedButtonState(
-                AdvancedBaseButton.State.DEFAULT, active ? 0xD7AE55FF : 0x5E4A25FF,
-                active ? 0x3A2D18D8 : 0x181713C8, active ? 0xF2C766FF : 0xF4F0E6FF,
-                0xD7AE55FF, 0x2A2419E8, "", event -> {
+                AdvancedBaseButton.State.DEFAULT, active ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : UITheme.color("separator.secondary", 0x5E4A25FF),
+                active ? UITheme.color("navigation.activeBackground", 0x3A2D18D8) : UITheme.color("navigation.background", 0x181713C8), active ? UITheme.color("text.accent", 0xF2C766FF) : UITheme.color("text.primary", 0xF4F0E6FF),
+                UITheme.color("navigation.activeBorder", 0xD7AE55FF), UITheme.color("navigation.hover", 0x2A2419E8), "", event -> {
                     activeTab = tab;
                     rebuild();
                 }));
@@ -178,11 +179,11 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         tabButton.style.left.set(x, Unit.Pixel);
         tabButton.style.top.set(76, Unit.Pixel);
         tabButton.setSize(134, 36, false);
-        tabButton.setBackgroundColor(active ? 0x3A2D18D8 : 0x181713C8);
-        tabButton.setHoverBackgroundColor(0x2A2419E8);
+        tabButton.setBackgroundColor(active ? UITheme.color("navigation.activeBackground", 0x3A2D18D8) : UITheme.color("navigation.background", 0x181713C8));
+        tabButton.setHoverBackgroundColor(UITheme.color("navigation.hover", 0x2A2419E8));
         tabButton.setBorder(1);
-        tabButton.setBorderColor(active ? 0xD7AE55FF : 0x5E4A25FF);
-        tabButton.setHoverBorderColor(0xD7AE55FF);
+        tabButton.setBorderColor(active ? UITheme.color("navigation.activeBorder", 0xD7AE55FF) : UITheme.color("separator.secondary", 0x5E4A25FF));
+        tabButton.setHoverBorderColor(UITheme.color("navigation.activeBorder", 0xD7AE55FF));
         tabButton.setBorderEdgeRadius(4, false);
 
         UILabel tabLabel = new UILabel(label);
@@ -191,7 +192,7 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         tabLabel.setSize(100, 100, true);
         tabLabel.setFont(Font.DefaultBold);
         tabLabel.setFontSize(14);
-        tabLabel.setFontColor(active ? 0xF2C766FF : 0xF4F0E6FF);
+        tabLabel.setFontColor(active ? UITheme.color("text.accent", 0xF2C766FF) : UITheme.color("text.primary", 0xF4F0E6FF));
         tabLabel.setTextAlign(TextAnchor.MiddleCenter);
         tabButton.addChild(tabLabel);
         return tabButton;
@@ -209,9 +210,9 @@ public class PluginInfoStatusPanel extends OverlayBackPanel {
         scrollView.style.paddingBottom.set(14);
         scrollView.style.paddingLeft.set(14);
         scrollView.style.paddingRight.set(14);
-        scrollView.setBackgroundColor(0.08f, 0.08f, 0.08f, 0.55f);
+        UITheme.applyBackground(scrollView, "container.background", 0x1414148C);
         scrollView.setBorder(1);
-        scrollView.setBorderColor(0.95f, 0.75f, 0.25f, 0.48f);
+        scrollView.setBorderColor(UITheme.color("container.border", 0xF2BF407A));
         scrollView.setBorderEdgeRadius(4, false);
 
         UIElement content = activeTab == Tab.INFO ? infoFactory.create(uiPlayer) : statusFactory.create(uiPlayer);

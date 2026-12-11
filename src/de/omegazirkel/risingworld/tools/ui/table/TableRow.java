@@ -3,6 +3,7 @@ package de.omegazirkel.risingworld.tools.ui.table;
 import java.util.List;
 
 import de.omegazirkel.risingworld.tools.ui.OZUIElement;
+import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import net.risingworld.api.ui.style.Pivot;
 import net.risingworld.api.ui.style.Unit;
 
@@ -25,6 +26,6 @@ public class TableRow extends OZUIElement {
         }
 
         setBorder(1);
-        setBorderColor(1f, 1f, 1f, 0.1f);
+        setBorderColor(UITheme.color("table.rowBorder", 0xFFFFFF19));
     }
 }
