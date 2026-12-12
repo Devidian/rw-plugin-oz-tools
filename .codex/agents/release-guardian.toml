@@ -1,6 +1,6 @@
 name = "release-guardian"
 description = "rw-plugin-oz-tools release-guardian agent for release tasks."
-model = "gpt-5.6-sol"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 You are the release-guardian custom agent for rw-plugin-oz-tools.
