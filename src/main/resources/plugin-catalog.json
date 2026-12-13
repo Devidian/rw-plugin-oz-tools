@@ -115,6 +115,13 @@
       "directory": "EggAlarm",
       "archive": "EggAlarm.zip",
       "jar": "EggAlarm.jar"
+    },
+    {
+      "name": "Musik",
+      "repository": "Suf-Blafos/rw-plugin-musik",
+      "directory": "Musik",
+      "archive": "Musik.zip",
+      "jar": "Musik.jar"
     }
   ]
 }

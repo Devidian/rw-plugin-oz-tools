@@ -80,7 +80,7 @@ public class PluginUpdateServiceTest {
     public void exposesCatalogOrderAndSeparatesNonOzEntries() {
         assertEquals(List.of("OZ - Tools", "OZ - Events", "OZ - Wallet"),
                 PluginUpdateService.ozCatalogPluginNames().stream().limit(3).toList());
-        assertEquals(List.of("RespawnNpc", "RespawnChest", "RepairChest", "EggAlarm"),
+        assertEquals(List.of("RespawnNpc", "RespawnChest", "RepairChest", "EggAlarm", "Musik"),
                 List.copyOf(PluginUpdateService.externalCatalogPluginNames()));
         assertTrue(PluginUpdateService.isExternalCatalogPlugin("RepairChest"));
         assertFalse(PluginUpdateService.managedPluginNames().contains("RepairChest"));
@@ -94,7 +94,7 @@ public class PluginUpdateServiceTest {
                   {"name":"OZ - Events","repository":"Devidian/rw-plugin-oz-events","directory":"OZEvents"},
                   {"name":"OZ - Tools","repository":"Devidian/rw-plugin-oz-tools","directory":"OZTools"}]}
                 """);
-        assertEquals(List.of("OZ - Tools", "OZ - Events", "New", "RespawnNpc", "RespawnChest", "RepairChest", "EggAlarm"),
+        assertEquals(List.of("OZ - Tools", "OZ - Events", "New", "RespawnNpc", "RespawnChest", "RepairChest", "EggAlarm", "Musik"),
                 List.copyOf(merged.keySet()));
         assertTrue(PluginUpdateService.isTrustedRepository(merged.get("RepairChest"), "mahagst/rw-repair-chest"));
         assertFalse(PluginUpdateService.isTrustedRepository(merged.get("RepairChest"), "other/rw-repair-chest"));
