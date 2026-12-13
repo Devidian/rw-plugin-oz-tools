@@ -7,6 +7,8 @@ Shared runtime facade, logging, i18n, GameConnector and optional plugin bridges.
 
 ## Source and tests
 
+- [PluginUpdateFiles](../../src/de/omegazirkel/risingworld/tools/PluginUpdateFiles.java) skips installed `.ozkeep` trees during extraction and preserves them across swaps. [Updater tests](../../src-test/de/omegazirkel/risingworld/tools/PluginUpdateFilesTest.java) cover rollback and in-place updates.
+
 - [Plugin update actions](../../src/de/omegazirkel/risingworld/tools/ui/PluginUpdateActions.java) check permissions for player-scoped updates and dispatch player callbacks. [Area permission templates](../../src/de/omegazirkel/risingworld/tools/utils/AreaPermissionTemplates.java) copy feature-owned packaged area permissions.
 
 - [`OZTools`](../../src/de/omegazirkel/risingworld/OZTools.java)

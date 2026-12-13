@@ -21,8 +21,7 @@ import java.sql.Connection;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -210,36 +209,39 @@ public final class PluginUpdateService implements AutoCloseable {
             Path parent = target.getParent();
             if (parent == null || !Files.isDirectory(parent)) throw new IOException("Invalid plugin path: " + target);
             Path staging = Files.createTempDirectory(parent, ".oz-update-");
+            Path backup = staging.resolve("backup");
+            boolean committed = false;
             try {
                 Path archive = staging.resolve("release.zip");
                 download(assetUrl, archive);
+                PluginUpdateFiles files = new PluginUpdateFiles();
+                List<Path> installed = Files.notExists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                        ? List.of() : files.scan(target, true);
                 Path extracted = staging.resolve("content");
-                Files.createDirectories(extracted);
-                extractZip(archive, extracted);
+                Path source = files.extract(archive, extracted, catalogEntry != null && catalogEntry.external());
                 Files.delete(archive);
-                Path source = singlePluginDirectory(extracted);
                 if (catalogEntry != null && catalogEntry.external()) {
                     validateExternalPackage(extracted, source, catalogEntry, pluginName, release.get("tag_name").getAsString());
                 }
                 try (var paths = Files.walk(source)) {
-                    if (paths.noneMatch(path -> path.getFileName().toString().endsWith(".jar"))) {
+                    if (paths.filter(Files::isRegularFile).noneMatch(path -> path.getFileName().toString().endsWith(".jar"))) {
                         throw new IOException("Release contains no plugin JAR");
                     }
                 }
-                if (Files.exists(target)) preserveLocalFiles(target, source);
-                // Keep the rollback tree inside the already ignored staging directory.
-                // A sibling of Plugins would otherwise be discovered as a second plugin.
-                Path backup = staging.resolve("backup");
-                if (Files.exists(backup)) deleteTree(backup);
+                files.prepareParents(source);
+                preserveLocalFiles(target, source, installed);
                 if (usesWindowsInPlaceUpdate(target)) {
-                    replaceInPlace(target, source, backup);
+                    replaceInPlace(target, source, backup, files);
                 } else {
-                    replaceAtomically(target, source, backup);
+                    files.replaceAtomically(target, source, backup);
                 }
+                committed = true;
                 if (onSuccess != null) onSuccess.run();
             } finally {
                 try {
-                    deleteTree(staging);
+                    // A failed rollback may leave the only copy of local data in staging.
+                    if (committed || Files.notExists(backup)) deleteTree(staging);
+                    else OZTools.logger().error("Plugin update recovery data retained at " + staging);
                 } catch (IOException cleanupFailure) {
                     OZTools.logger().warn("Could not clean plugin update staging directory " + staging + ": "
                             + cleanupFailure.getMessage());
@@ -313,14 +315,18 @@ public final class PluginUpdateService implements AutoCloseable {
     }
 
     static void preserveLocalFiles(Path installedPlugin, Path replacementPlugin) throws IOException {
-        try (var paths = Files.walk(installedPlugin)) {
-            for (Path file : paths.filter(Files::isRegularFile).toList()) {
-                Path relative = installedPlugin.relativize(file);
-                Path destination = replacementPlugin.resolve(relative);
-                if (!isPersistentPluginFile(relative) && Files.exists(destination)) continue;
-                Files.createDirectories(destination.getParent());
-                Files.copy(file, destination, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
-            }
+        preserveLocalFiles(installedPlugin, replacementPlugin, new PluginUpdateFiles().scan(installedPlugin, true));
+    }
+
+    private static void preserveLocalFiles(Path installedPlugin, Path replacementPlugin, List<Path> entries)
+            throws IOException {
+        for (Path file : entries) {
+            if (!Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) continue;
+            Path relative = installedPlugin.relativize(file);
+            Path destination = replacementPlugin.resolve(relative);
+            if (!isPersistentPluginFile(relative) && Files.exists(destination)) continue;
+            Files.createDirectories(destination.getParent());
+            Files.copy(file, destination, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
         }
     }
 
@@ -344,14 +350,20 @@ public final class PluginUpdateService implements AutoCloseable {
      * before reporting the installation failure.
      */
     static void replaceInPlace(Path target, Path source, Path backup) throws IOException {
-        copyTree(target, backup, true);
+        PluginUpdateFiles files = new PluginUpdateFiles();
+        files.scan(target, true);
+        replaceInPlace(target, source, backup, files);
+    }
+
+    private static void replaceInPlace(Path target, Path source, Path backup, PluginUpdateFiles files) throws IOException {
+        copyTree(target, backup, true, files);
         try {
-            copyTree(source, target, true);
-            deleteFilesMissingFrom(target, source, true);
+            copyTree(source, target, true, files);
+            deleteFilesMissingFrom(target, source, true, files);
         } catch (IOException updateFailure) {
             try {
-                copyTree(backup, target, false);
-                deleteFilesMissingFrom(target, backup, true);
+                copyTree(backup, target, false, files);
+                deleteFilesMissingFrom(target, backup, true, files);
             } catch (IOException rollbackFailure) {
                 updateFailure.addSuppressed(rollbackFailure);
             }
@@ -365,54 +377,39 @@ public final class PluginUpdateService implements AutoCloseable {
         }
     }
 
-    private static void replaceAtomically(Path target, Path source, Path backup) throws IOException {
-        if (Files.exists(target)) Files.move(target, backup, StandardCopyOption.ATOMIC_MOVE);
-        try {
-            Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
-            deleteTree(backup);
-        } catch (IOException swapFailure) {
-            if (Files.exists(backup)) Files.move(backup, target, StandardCopyOption.ATOMIC_MOVE);
-            throw swapFailure;
-        }
-    }
-
     private static boolean usesWindowsInPlaceUpdate(Path target) {
         return Files.exists(target) && PluginSettings.getInstance().allowWindowsUpdate
                 && System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows");
     }
 
-    private static void copyTree(Path source, Path target, boolean skipPersistentFiles) throws IOException {
-        try (var paths = Files.walk(source)) {
-            for (Path entry : paths.toList()) {
-                Path relative = source.relativize(entry);
-                if (skipPersistentFiles && Files.isRegularFile(entry) && isPersistentPluginFile(relative)) continue;
-                Path destination = target.resolve(relative);
-                if (Files.isDirectory(entry)) Files.createDirectories(destination);
-                else {
-                    Files.createDirectories(destination.getParent());
-                    Files.copy(entry, destination, StandardCopyOption.REPLACE_EXISTING,
-                            StandardCopyOption.COPY_ATTRIBUTES);
-                }
+    private static void copyTree(Path source, Path target, boolean skipPersistentFiles, PluginUpdateFiles files) throws IOException {
+        for (Path entry : files.scan(source, false)) {
+            Path relative = source.relativize(entry);
+            if (skipPersistentFiles && Files.isRegularFile(entry) && isPersistentPluginFile(relative)) continue;
+            Path destination = target.resolve(relative);
+            if (Files.isDirectory(entry)) Files.createDirectories(destination);
+            else {
+                Files.createDirectories(destination.getParent());
+                Files.copy(entry, destination, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.COPY_ATTRIBUTES);
             }
         }
     }
 
-    private static void deleteFilesMissingFrom(Path target, Path reference, boolean skipPersistentFiles) throws IOException {
-        try (var paths = Files.walk(target)) {
-            for (Path entry : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
-                if (entry.equals(target)) continue;
-                Path relative = target.relativize(entry);
-                if (skipPersistentFiles && Files.isRegularFile(entry) && isPersistentPluginFile(relative)) continue;
-                if (Files.exists(reference.resolve(relative))) continue;
-                if (Files.isDirectory(entry)) {
-                    try {
-                        Files.delete(entry);
-                    } catch (java.nio.file.DirectoryNotEmptyException ignored) {
-                        // The directory contains preserved data and must remain.
-                    }
-                } else {
+    private static void deleteFilesMissingFrom(Path target, Path reference, boolean skipPersistentFiles, PluginUpdateFiles files) throws IOException {
+        for (Path entry : files.scan(target, false).reversed()) {
+            if (entry.equals(target)) continue;
+            Path relative = target.relativize(entry);
+            if (skipPersistentFiles && Files.isRegularFile(entry) && isPersistentPluginFile(relative)) continue;
+            if (Files.exists(reference.resolve(relative))) continue;
+            if (Files.isDirectory(entry)) {
+                try {
                     Files.delete(entry);
+                } catch (java.nio.file.DirectoryNotEmptyException ignored) {
+                    // The directory contains preserved data and must remain.
                 }
+            } else {
+                Files.delete(entry);
             }
         }
     }
@@ -457,16 +454,6 @@ public final class PluginUpdateService implements AutoCloseable {
         try (InputStream body = response.body()) { Files.copy(body, file, StandardCopyOption.REPLACE_EXISTING); }
     }
 
-    private static void extractZip(Path archive, Path target) throws IOException {
-        try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(archive))) {
-            for (ZipEntry entry; (entry = zip.getNextEntry()) != null;) {
-                Path destination = target.resolve(entry.getName()).normalize();
-                if (!destination.startsWith(target)) throw new IOException("Unsafe ZIP entry");
-                if (entry.isDirectory()) Files.createDirectories(destination);
-                else { Files.createDirectories(destination.getParent()); Files.copy(zip, destination); }
-            }
-        }
-    }
     // External packages opt into this verified layout explicitly. Refuse an upstream
     // packaging change before copying any local data or replacing the installation.
     static void validateExternalPackage(Path extracted, Path source, CatalogEntry entry,
@@ -497,12 +484,6 @@ public final class PluginUpdateService implements AutoCloseable {
                 || values.getFirst().equals("\"" + expected + "\"") || values.getFirst().equals("'" + expected + "'"));
     }
 
-    private static Path singlePluginDirectory(Path content) throws IOException {
-        try (var entries = Files.list(content)) {
-            var list = entries.toList();
-            return list.size() == 1 && Files.isDirectory(list.get(0)) ? list.get(0) : content;
-        }
-    }
     static void deleteTree(Path path) throws IOException {
         if (path == null || !Files.exists(path)) return;
         try (var paths = Files.walk(path)) {

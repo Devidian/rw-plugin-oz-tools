@@ -20,6 +20,7 @@ Player self-erasure is reserved for an explicitly configured Development test ch
 
 `/ozt open` displays a centered shortcut grid. The inventory shortcut grid fits 16 icons or 12 labeled entries in one centered row. With more entries, it wraps into 7-icon or 5-label rows in the left inventory area.
 Players can choose x1, x2, or x3 button size for the dedicated `/ozt open` grid in Tools player settings. The inventory shortcut grid keeps its existing size.
+Shortcut labels default to off. Saved choices take precedence, and both layouts show tooltips.
 Players can hide the entire inventory shortcut grid in Tools player settings; `/ozt open` remains available.
 On plugin reload, Tools closes attached shortcut panels and the inventory before rebuilding the grid. Opening `/ozt open` closes inventory shortcuts; opening the inventory closes an open quick menu. The language selector appears last in the Tools player settings.
 Tools closes connected players' active UI windows before its plugin reload commands and when Tools is disabled.
@@ -77,6 +78,12 @@ The admin settings panel renders selection settings, including log levels, in a 
   further GitHub API requests until GitHub's reported reset time. Operators may
   optionally set `githubToken` in the local JSON settings file; it is sent as a
   Bearer token only to GitHub and is intentionally not shown in the game UI.
+
+### Protect local plugin directories
+
+Place an empty `.ozkeep` file inside a plugin subdirectory before updating. This works for OZ and third-party packages. Authors can ship markers, and administrators can add them locally. Initial installation extracts the complete package. On later updates or reinstalls the existing marked tree, including the marker, stays intact even if omitted from the release. New or changed assets inside it will **not** arrive automatically. Remove the marker before updating to resume normal package handling. The full ZIP is still downloaded. Explicit uninstall moves the whole plugin, including marked data.
+
+A marker at the plugin root blocks updates. Updates reject symbolic links outside skipped trees. The standard swap moves protected directories without copying their contents. Windows in-place updates skip them during backup, copying and rollback. If rollback fails, check the logged staging path for recovery data before retrying.
 
 ## External libs
 

@@ -169,16 +169,12 @@ public class InventoryOverlayPanel extends OZUIElement {
         if (!modal) container.setPickable(false);
 
         Map<String, Integer> actionsPerPlugin = new HashMap<>();
-        if (!showLabel) {
-            for (MenuItem item : buttons) {
-                actionsPerPlugin.merge(item.getPluginName(), 1, Integer::sum);
-            }
+        for (MenuItem item : buttons) {
+            actionsPerPlugin.merge(item.getPluginName(), 1, Integer::sum);
         }
         for (MenuItem item : buttons) {
             AdvancedButton button = buttonElement(player, item, modal, scale, showLabel);
-            if (!showLabel) {
-                button.setTextTooltip(shortcutTooltip(player, item, actionsPerPlugin.get(item.getPluginName()) > 1));
-            }
+            button.setTextTooltip(shortcutTooltip(player, item, actionsPerPlugin.get(item.getPluginName()) > 1));
             container.addChild(button);
         }
 
@@ -250,7 +246,7 @@ public class InventoryOverlayPanel extends OZUIElement {
             iconElement.style.height.set(36 * scale, Unit.Pixel);
             iconElement.style.backgroundImage.set(icon);
             iconElement.style.backgroundImageScaleMode.set(ScaleMode.ScaleToFit);
-            if (!showLabel) iconElement.setPickable(false);
+            iconElement.setPickable(false);
             button.addChild(iconElement);
         }
 
@@ -267,6 +263,7 @@ public class InventoryOverlayPanel extends OZUIElement {
             label.setFontColor(UITheme.color("shortcut.text", 0xE8DDC6FF));
             label.setTextAlign(TextAnchor.MiddleCenter);
             label.setTextWrap(false);
+            label.setPickable(false);
             button.addChild(label);
         }
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [0.35.0] - 2026-12-13
+
+- Protect installed plugin subdirectories from updates with an empty `.ozkeep` file. This also applies to external plugins. Protected assets no longer update automatically.
+- Hide shortcut labels by default while retaining saved choices. Tooltips work with either layout.
+
 ## [0.34.0] - 2026-12-11
 
 - Browse a paginated plugin catalog and choose separate catalog refresh and release checks.
