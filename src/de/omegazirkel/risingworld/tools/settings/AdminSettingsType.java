@@ -6,5 +6,6 @@ public enum AdminSettingsType {
     INTEGER,
     SELECT,
     TEXT,
-    STRING
+    STRING,
+    COLOR
 }

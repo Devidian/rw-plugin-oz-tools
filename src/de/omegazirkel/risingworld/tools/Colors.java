@@ -15,6 +15,16 @@ public class Colors {
     public final String comment = "<color=#478c59>";
     public final String endTag = "</color>";
 
+    private static final java.util.regex.Pattern CHAT_COLOR =
+            java.util.regex.Pattern.compile("(?i)</?color(?:=[^<>]*)?>|<#[0-9a-f]{3,8}>");
+
+    /** The chat color ends at the separator. Keep non-color formatting in the body. */
+    public static String chatLine(String colorTag, String sender, String message) {
+        String header = sender + ":";
+        if (colorTag != null && !colorTag.isBlank()) header = colorTag + header + "</color>";
+        return header + " <color=#FFFFFF>" + CHAT_COLOR.matcher(message).replaceAll("") + "</color>";
+    }
+
     protected static Colors C = new Colors();
 
     /**

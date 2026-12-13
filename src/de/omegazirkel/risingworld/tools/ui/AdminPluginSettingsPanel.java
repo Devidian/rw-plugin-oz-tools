@@ -240,6 +240,28 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         TextEditor textEditor = multiline ? new TextEditor(entry.getValue()) : null;
         UITextField input = input(entry, textEditor);
         row.addChild(input);
+        if (entry.getType() == AdminSettingsType.COLOR) {
+            input.style.width.set(17, Unit.Percent);
+            AdvancedButton swatch = actionButton(preview(entry.getValue()));
+            swatch.setPivot(Pivot.MiddleLeft);
+            swatch.setAbsolute();
+            swatch.style.left.set(64, Unit.Percent);
+            swatch.style.top.set(50, Unit.Percent);
+            swatch.style.width.set(10, Unit.Percent);
+            swatch.setClickAction(event -> {
+                if (event.getPlayer() != uiPlayer || !uiPlayer.isAdmin()) return;
+                input.getCurrentText(uiPlayer, current -> {
+                    if (!uiPlayer.isAdmin() || !isAttachedToOverlay(row)) return;
+                    uiPlayer.showColorPicker(settingText(entry, "LABEL", entry.getLabel()), rgb(current), value -> {
+                        if (value == null || !uiPlayer.isAdmin() || !isAttachedToOverlay(row)) return;
+                        String selected = pickerHex(value);
+                        input.setText(selected);
+                        swatch.setText(preview(selected));
+                    });
+                });
+            });
+            row.addChild(swatch);
+        }
         if (textEditor != null) row.addChild(textEditor.counter);
         AdvancedButton saveButton = actionButton(t().get(
                 textEditor == null ? "tc.plugin.settings.save" : "tc.plugin.settings.text.edit", uiPlayer));
@@ -282,6 +304,7 @@ public class AdminPluginSettingsPanel extends OZUIElement {
                 if (entry.write(value)) {
                     if (textEditor != null) textEditor.savedValue = value;
                     adminSettings.reload();
+                    if (entry.getType() == AdminSettingsType.COLOR) refreshOverlay.run();
                     uiPlayer.sendTextMessage(t().get("tc.plugin.settings.saved", uiPlayer)
                             .replace("PH_SETTING_KEY", entry.getKey()));
                 } else {
@@ -548,9 +571,27 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         return key == null ? "" : key.trim().replaceAll("[^A-Za-z0-9.]+", "_").toLowerCase();
     }
 
+    static int rgb(String hex) {
+        if (hex == null || !hex.matches("#(?:[a-fA-F0-9]{3}|[a-fA-F0-9]{6})")) return 0xFFFFFF;
+        String digits = hex.substring(1);
+        return Integer.parseInt(digits.length() == 3 ? digits.replaceAll("(.)", "$1$1") : digits, 16);
+    }
+
+    static String pickerHex(int rgba) {
+        return String.format("#%06X", rgba >>> 8);
+    }
+
+    private static String preview(String hex) {
+        return String.format("<color=#%06X>■■</color>", rgb(hex));
+    }
+
     static boolean isValidValue(AdminSettingsEntry entry, String value) {
         if (value == null) {
             return false;
+        }
+        if (entry.getType() == AdminSettingsType.COLOR) {
+            if (value.isEmpty()) return entry.getDefaultValue().isEmpty();
+            return value.matches("#(?:[a-fA-F0-9]{3}|[a-fA-F0-9]{6})");
         }
         if (entry.getType() == AdminSettingsType.TEXT) {
             return value.length() <= TEXT_LIMIT;

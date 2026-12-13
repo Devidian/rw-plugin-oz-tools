@@ -20,6 +20,18 @@ import de.omegazirkel.risingworld.tools.settings.JsonSettingsFile;
 import de.omegazirkel.risingworld.tools.settings.SettingsFileEditor;
 
 public class AdminPluginSettingsPanelTest {
+    @Test public void colorInputAndNativePickerUseHexRgb() {
+        var entry = new AdminSettingsEntry("color", "", "", "", "", AdminSettingsType.COLOR, false, null);
+        assertTrue(AdminPluginSettingsPanel.isValidValue(entry, ""));
+        assertFalse(AdminPluginSettingsPanel.isValidValue(new AdminSettingsEntry("required", "", "", "#aaa",
+                "#fff", AdminSettingsType.COLOR, false, null), ""));
+        assertTrue(AdminPluginSettingsPanel.isValidValue(entry, "#aB0"));
+        assertTrue(AdminPluginSettingsPanel.isValidValue(entry, "#ABCdef"));
+        assertFalse(AdminPluginSettingsPanel.isValidValue(entry, "<color=#fff>"));
+        assertEquals(0xAABB00, AdminPluginSettingsPanel.rgb("#aB0"));
+        assertEquals("#AABB00", AdminPluginSettingsPanel.pickerHex(0xAABB00FF));
+    }
+
     @Rule
     public TemporaryFolder temp = new TemporaryFolder();
 

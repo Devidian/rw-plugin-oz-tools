@@ -719,3 +719,17 @@ Cached SQLite stores flush during shutdown. Scoped menu and settings registratio
 Scoped settings, data and admin panels are removed on the server thread when the displayed registration ends or is replaced.
 
 Advanced Chat uses an independent consent purpose and requires explicit Manager protocol confirmation. Discord and Advanced Chat decisions remain manageable when their connection is unavailable.
+
+### Optional chat routing and colors
+
+Use `AdvancedChatBridge.register` on enable and `unregister(this)` on disable.
+Providers keep their transports and supply a live recipient predicate. Advanced
+Chat installs the renderer and prefix overrides. Registration alone does not
+transfer native event ownership. Check `skipNative` and use `sendToChannel`
+for game-side delivery. Never retry a callback that may already have delivered.
+The longest reserved prefix wins even during a provider outage. Unknown prefixes
+produce a content-free `chat.prefix.unknown` audit event when Events is available.
+
+`AdminSettingsType.COLOR` offers a native picker with an RGB swatch and editable
+`#RGB` or `#RRGGBB` text. Save commits the selection. Only settings with an
+empty default support clearing the color.

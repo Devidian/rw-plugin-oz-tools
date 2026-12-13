@@ -346,6 +346,7 @@ class OZToolsRuntime extends Plugin {
      */
     @Override
     public void onDisable() {
+        de.omegazirkel.risingworld.tools.bridge.AdvancedChatBridge.clear();
         activeTools = null;
         if (serverThreadDispatcher != null) {
             serverThreadDispatcher.close();

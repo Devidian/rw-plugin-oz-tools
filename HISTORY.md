@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [0.36.0] - 2026-12-13
+
+- Add optional Advanced Chat channel registration, live sender formatting and cleanup on unload.
+- Add native RGB picker previews and a white chat message body.
+
 ## [0.35.0] - 2026-12-13
 
 - Protect installed plugin subdirectories from updates with an empty `.ozkeep` file. This also applies to external plugins. Protected assets no longer update automatically.
