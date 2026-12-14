@@ -74,6 +74,7 @@ public class PluginUpdateServiceTest {
         assertTrue(PluginUpdateService.managedPluginNames().contains("OZ - Bosses"));
         assertTrue(PluginUpdateService.managedPluginNames().contains("OZ - Factions"));
         assertTrue(PluginUpdateService.managedPluginNames().contains("OZ - Stargate"));
+        assertTrue(PluginUpdateService.ozCatalogPluginNames().contains("OZ - Inventory Utils"));
     }
 
     @Test

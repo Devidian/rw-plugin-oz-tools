@@ -17,6 +17,11 @@
       "directory": "OZWallet"
     },
     {
+      "name": "OZ - Inventory Utils",
+      "repository": "Devidian/rw-plugin-oz-inventory-utils",
+      "directory": "OZInventoryUtils"
+    },
+    {
       "name": "OZ - Mail",
       "repository": "Devidian/rw-plugin-oz-mail",
       "directory": "OZMail"
