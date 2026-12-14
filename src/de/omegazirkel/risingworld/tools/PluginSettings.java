@@ -46,8 +46,8 @@ public class PluginSettings {
 	public boolean webAllowUnsecureRequests = false;
 	public volatile boolean webAllowRoutes = false;
 	public volatile boolean webUseWebsockets = false;
-	public String webWsTargetUrl = "wss://rw-servers.omega-zirkel.de/ws";
-	public String webPublicManagerUrl = "https://rw-servers.omega-zirkel.de/";
+	public String webWsTargetUrl = "wss://rw-manager.omega-zirkel.de/ws";
+	public String webPublicManagerUrl = "https://rw-manager.omega-zirkel.de/";
 	/** Declined external approvals never block login. WARN adds a native login reminder. */
 	public String privacyRejectAction = "allow";
 	private Path settingsFile;
@@ -99,8 +99,8 @@ public class PluginSettings {
 			webAllowUnsecureRequests = value(settings, defaults, "web.allowUnsecureRequests", "false").contentEquals("true");
 			webAllowRoutes = value(settings, defaults, "web.allowRoutes", "false").contentEquals("true");
 			webUseWebsockets = value(settings, defaults, "web.useWebsockets", "false").contentEquals("true");
-			webWsTargetUrl = value(settings, defaults, "web.wsTargetUrl", "wss://rw-servers.omega-zirkel.de/ws");
-			webPublicManagerUrl = value(settings, defaults, "web.publicManagerUrl", "https://rw-servers.omega-zirkel.de/");
+			webWsTargetUrl = value(settings, defaults, "web.wsTargetUrl", "wss://rw-manager.omega-zirkel.de/ws");
+			webPublicManagerUrl = value(settings, defaults, "web.publicManagerUrl", "https://rw-manager.omega-zirkel.de/");
 			privacyRejectAction = "warn".equalsIgnoreCase(value(settings, defaults, "privacy.rejectAction", "allow"))
 					? "warn" : "allow";
 			pluginUpdateCheckDelaySeconds = Integer.parseInt(value(settings, defaults, "pluginUpdateCheckDelaySeconds", "30"));

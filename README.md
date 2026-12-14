@@ -324,7 +324,7 @@ identifiers instead of Rising World API objects.
 ### Manager game connector
 
 Tools opens its private Manager connector through the configured
-`web.wsTargetUrl` only while `web.useWebsockets=true`. The default endpoint requires `wss`; credentials are
+`web.wsTargetUrl` only while `web.useWebsockets=true`. The default endpoint is `wss://rw-manager.omega-zirkel.de/ws` and the public Manager URL is `https://rw-manager.omega-zirkel.de/`; credentials are
 not written to `settings.*.json` or exposed in the settings UI. On first start,
 Tools creates a private random local key beside its encrypted credential; no
 container or server environment variable is required. An optional

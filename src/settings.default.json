@@ -13,7 +13,7 @@
   "web.allowUnsecureRequests": false,
   "web.allowRoutes": false,
   "web.useWebsockets": false,
-  "web.wsTargetUrl": "wss://rw-servers.omega-zirkel.de/ws",
-  "web.publicManagerUrl": "https://rw-servers.omega-zirkel.de/",
+  "web.wsTargetUrl": "wss://rw-manager.omega-zirkel.de/ws",
+  "web.publicManagerUrl": "https://rw-manager.omega-zirkel.de/",
   "privacy.rejectAction": "allow"
 }

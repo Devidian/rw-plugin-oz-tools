@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.36.1] - 2026-12-14
+
+- Connect directly to `wss://rw-manager.omega-zirkel.de/ws` by default so an outage of the legacy proxy no longer interrupts new connections using the default settings.
+- Default Manager links now open `https://rw-manager.omega-zirkel.de/`.
+- Existing world settings are preserved. To switch an existing world, update web.wsTargetUrl and web.publicManagerUrl in its settings file.
+
 ## [0.36.0] - 2026-12-13
 
 - Add optional Advanced Chat channel registration, live sender formatting and cleanup on unload.
