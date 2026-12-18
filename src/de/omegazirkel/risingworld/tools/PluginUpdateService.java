@@ -37,6 +37,7 @@ import net.risingworld.api.Plugin;
 /** Bounded public-GitHub release checks. Package installation deliberately uses
  * the same allow-list decision as checking and is only exposed to admins. */
 public final class PluginUpdateService implements AutoCloseable {
+    public static final String TOOLS_NAME = "OZ - Tools";
     public enum State { UNKNOWN, CURRENT, UPDATE_AVAILABLE, NOT_INSTALLED, INSTALLING, UNINSTALLING, ERROR }
     public record Result(String installedVersion, String latestVersion, String releaseUrl, String releaseNotes,
             State state, long checkedAtEpochMillis) { }
@@ -74,6 +75,11 @@ public final class PluginUpdateService implements AutoCloseable {
         }
         this.store = new PluginUpdateStore(connection);
         this.results = Collections.unmodifiableMap(store.load());
+        try {
+            catalog = startupCatalog(store, bundledDocument(), message -> OZTools.logger().warn(message));
+        } catch (IOException ex) {
+            OZTools.logger().warn("Ignoring invalid plugin catalogue cache: " + ex.getMessage());
+        }
     }
 
     public Map<String, Result> results() { return results; }
@@ -220,6 +226,14 @@ public final class PluginUpdateService implements AutoCloseable {
                 Path extracted = staging.resolve("content");
                 Path source = files.extract(archive, extracted, catalogEntry != null && catalogEntry.external());
                 Files.delete(archive);
+                if (TOOLS_NAME.equals(pluginName)) {
+                    String version = release.get("tag_name").getAsString().replaceFirst("^[vV]", "");
+                    if (previous != null && previous.state() == State.UPDATE_AVAILABLE
+                            && !version.equals(previous.latestVersion())) {
+                        throw new IOException("Tools release changed since update check");
+                    }
+                    validateDescriptor(source.resolve("OZTools.jar"), pluginName, version);
+                }
                 if (catalogEntry != null && catalogEntry.external()) {
                     validateExternalPackage(extracted, source, catalogEntry, pluginName, release.get("tag_name").getAsString());
                 }
@@ -464,13 +478,17 @@ public final class PluginUpdateService implements AutoCloseable {
             if (files.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar"))
                     .anyMatch(path -> !path.equals(jarPath))) throw new IOException("Unexpected additional plugin JAR");
         }
+        validateDescriptor(jarPath, name, releaseTag.replaceFirst("^[vV]", ""));
+    }
+
+    static void validateDescriptor(Path jarPath, String name, String version) throws IOException {
         try (JarFile jar = new JarFile(jarPath.toFile(), false)) {
             var descriptor = jar.getJarEntry("resources/plugin.yml");
             if (descriptor == null) throw new IOException("Missing plugin descriptor");
             try (InputStream input = jar.getInputStream(descriptor)) {
                 String text = readBounded(input);
                 if (!hasDescriptorValue(text, "name", name)
-                        || !hasDescriptorValue(text, "version", releaseTag.replaceFirst("^[vV]", ""))) {
+                        || !hasDescriptorValue(text, "version", version)) {
                     throw new IOException("Plugin descriptor differs from the selected release");
                 }
             }
@@ -608,7 +626,14 @@ public final class PluginUpdateService implements AutoCloseable {
             HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream body = response.body()) {
                 if (response.statusCode() != 200) throw new IOException("GitHub HTTP " + response.statusCode());
-                catalog = refreshedCatalog(readBounded(body));
+                String document = readBounded(body);
+                var validated = refreshedCatalog(document);
+                try {
+                    store.saveCatalog(bundledDocument(), document);
+                } catch (IOException | java.sql.SQLException ex) {
+                    OZTools.logger().warn("Catalogue refreshed in memory only: " + ex.getMessage());
+                }
+                catalog = validated;
                 return true;
             }
         } catch (Exception | LinkageError ex) {
@@ -634,6 +659,21 @@ public final class PluginUpdateService implements AutoCloseable {
     }
 
     private static Map<String, CatalogEntry> loadBundledCatalog() throws IOException {
+        return parseCatalog(bundledDocument());
+    }
+
+    static Map<String, CatalogEntry> startupCatalog(PluginUpdateStore store, String bundle,
+            Consumer<String> warn) throws IOException {
+        try {
+            String cached = store.loadCatalog(bundle, MAX_CATALOG_BYTES);
+            if (cached != null) return refreshedCatalog(cached);
+        } catch (IOException | java.sql.SQLException ex) {
+            warn.accept("Ignoring invalid plugin catalogue cache: " + ex.getMessage());
+        }
+        return parseCatalog(bundle);
+    }
+
+    private static String bundledDocument() throws IOException {
         ClassLoader loader = PluginUpdateService.class.getClassLoader();
         InputStream bundledResource = loader == null ? null : loader.getResourceAsStream("plugin-catalog.json");
         if (bundledResource == null) {
@@ -641,7 +681,7 @@ public final class PluginUpdateService implements AutoCloseable {
         }
         try (InputStream resource = bundledResource) {
             if (resource == null) throw new IOException("Bundled plugin catalogue is missing");
-            return parseCatalog(readBounded(resource));
+            return readBounded(resource);
         }
     }
 

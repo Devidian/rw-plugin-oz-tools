@@ -252,7 +252,7 @@ public class AdminPluginSettingsPanel extends OZUIElement {
                 if (event.getPlayer() != uiPlayer || !uiPlayer.isAdmin()) return;
                 input.getCurrentText(uiPlayer, current -> {
                     if (!uiPlayer.isAdmin() || !isAttachedToOverlay(row)) return;
-                    uiPlayer.showColorPicker(settingText(entry, "LABEL", entry.getLabel()), rgb(current), value -> {
+                    uiPlayer.showColorPicker(settingText(entry, "LABEL", entry.getLabel()), pickerRgba(current), value -> {
                         if (value == null || !uiPlayer.isAdmin() || !isAttachedToOverlay(row)) return;
                         String selected = pickerHex(value);
                         input.setText(selected);
@@ -575,6 +575,11 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         if (hex == null || !hex.matches("#(?:[a-fA-F0-9]{3}|[a-fA-F0-9]{6})")) return 0xFFFFFF;
         String digits = hex.substring(1);
         return Integer.parseInt(digits.length() == 3 ? digits.replaceAll("(.)", "$1$1") : digits, 16);
+    }
+
+    // The native picker returns RRGGBBAA. RGB settings have no editable alpha.
+    static int pickerRgba(String hex) {
+        return (rgb(hex) << 8) | 0xFF;
     }
 
     static String pickerHex(int rgba) {

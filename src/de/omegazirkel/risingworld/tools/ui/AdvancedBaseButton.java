@@ -15,8 +15,6 @@ import net.risingworld.api.ui.style.ScaleMode;
 
 /**
  * Stable button layout container with independently switchable visual states.
- * The child keeps its identity while styles change, avoiding Unity hover state
- * corruption when a button becomes enabled or disabled.
  */
 public abstract class AdvancedBaseButton extends OZUIElement {
     public enum State {
@@ -79,7 +77,6 @@ public abstract class AdvancedBaseButton extends OZUIElement {
         if (definition == null) {
             throw new IllegalArgumentException("Button state is not configured: " + state);
         }
-        boolean stateChanged = currentState != state;
         currentState = state;
         AdvancedButtonState defaults = states.get(State.DEFAULT);
         button.setBorderColor(value(definition.borderColor(), defaults.borderColor(), UITheme.color("button.legacy.border", 0x00000088)));
@@ -91,13 +88,6 @@ public abstract class AdvancedBaseButton extends OZUIElement {
         label.setText(value(definition.label(), defaults.label(), ""));
         callback = definition.callback() != null ? definition.callback() : defaults.callback();
         applyClickableState();
-        if (stateChanged) {
-            // Rising World's UI keeps stale hover data after style changes. The
-            // stable outer container preserves layout while re-attaching only
-            // the actual interactive surface refreshes that hover state.
-            super.removeChild(button);
-            super.addChild(button);
-        }
     }
 
     void setLabelFontSize(int size) {

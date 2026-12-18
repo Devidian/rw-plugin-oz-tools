@@ -4,7 +4,6 @@ import java.util.List;
 
 import net.risingworld.api.Server;
 import net.risingworld.api.objects.Area;
-import net.risingworld.api.utils.Vector3f;
 import net.risingworld.api.utils.Vector3i;
 
 public class AreaUtils {
@@ -77,17 +76,14 @@ public class AreaUtils {
                         end.y = chunk.y;
                 }
             }
-        float border = 0.01f;
-        float startX = negX ? (start.x + 1) * 32 - 0.01f : (start.x * 32);
-        float startZ = negZ ? (start.z + 1) * 32 - 0.01f : (start.z * 32);
-        float startY = negY ? (start.y + 1) * 64 - 0.01f : (start.y * 64);
-        float endX = negX ? end.x * 32 + border : (end.x + 1) * 32 - border;
-        float endZ = negZ ? end.z * 32 + border : (end.z + 1) * 32 - border;
-        float endY = negY ? end.y * 64 + border : (end.y + 1) * 64 - border;
-        Vector3f areaStart = new Vector3f(startX, startY, startZ);
-        Vector3f areaEnd = new Vector3f(endX, endY, endZ);
-        Area area = new Area(areaStart, areaEnd);
-        return area;
+        double border = 0.01;
+        double startX = negX ? (start.x + 1.0) * 32 - border : start.x * 32.0;
+        double startZ = negZ ? (start.z + 1.0) * 32 - border : start.z * 32.0;
+        double startY = negY ? (start.y + 1.0) * 64 - border : start.y * 64.0;
+        double endX = negX ? end.x * 32.0 + border : (end.x + 1.0) * 32 - border;
+        double endZ = negZ ? end.z * 32.0 + border : (end.z + 1.0) * 32 - border;
+        double endY = negY ? end.y * 64.0 + border : (end.y + 1.0) * 64 - border;
+        return new Area(startX, startY, startZ, endX, endY, endZ);
     }
 
     /*

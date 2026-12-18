@@ -28,6 +28,10 @@ public class AdminPluginSettingsPanelTest {
         assertTrue(AdminPluginSettingsPanel.isValidValue(entry, "#aB0"));
         assertTrue(AdminPluginSettingsPanel.isValidValue(entry, "#ABCdef"));
         assertFalse(AdminPluginSettingsPanel.isValidValue(entry, "<color=#fff>"));
+        assertEquals(0xAABB00FF, AdminPluginSettingsPanel.pickerRgba("#aB0"));
+        for (String hex : new String[] {"#FF0000", "#00ABCD", "#000000", "#FFFFFF"}) {
+            assertEquals(hex, AdminPluginSettingsPanel.pickerHex(AdminPluginSettingsPanel.pickerRgba(hex)));
+        }
         assertEquals(0xAABB00, AdminPluginSettingsPanel.rgb("#aB0"));
         assertEquals("#AABB00", AdminPluginSettingsPanel.pickerHex(0xAABB00FF));
     }

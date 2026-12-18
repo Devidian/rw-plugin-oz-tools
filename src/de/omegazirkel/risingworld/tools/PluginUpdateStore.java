@@ -35,6 +35,42 @@ final class PluginUpdateStore {
         }
     }
 
+    // A single SQLite statement publishes both the source document and its bundle identity.
+    private void initCatalog() throws SQLException {
+        try (var statement = connection.createStatement()) {
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS plugin_catalog_cache (
+                        id INTEGER PRIMARY KEY CHECK(id = 1),
+                        bundle TEXT NOT NULL, document TEXT NOT NULL
+                    )
+                    """);
+        }
+    }
+
+    String loadCatalog(String bundle, int limit) throws SQLException {
+        initCatalog();
+        try (var query = connection.prepareStatement("""
+                SELECT document FROM plugin_catalog_cache
+                WHERE id=1 AND bundle=? AND length(CAST(document AS BLOB)) <= ?
+                """)) {
+            query.setString(1, bundle);
+            query.setInt(2, limit);
+            try (var rows = query.executeQuery()) {
+                return rows.next() ? rows.getString(1) : null;
+            }
+        }
+    }
+
+    void saveCatalog(String bundle, String document) throws SQLException {
+        initCatalog();
+        try (var update = connection.prepareStatement(
+                "INSERT OR REPLACE INTO plugin_catalog_cache(id,bundle,document) VALUES(1,?,?)")) {
+            update.setString(1, bundle);
+            update.setString(2, document);
+            update.executeUpdate();
+        }
+    }
+
     Map<String, PluginUpdateService.Result> load() {
         Map<String, PluginUpdateService.Result> loaded = new LinkedHashMap<>();
         try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM plugin_update_checks");

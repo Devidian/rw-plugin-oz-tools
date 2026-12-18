@@ -85,7 +85,7 @@ public class PluginMenuManager {
     }
 
     public static void showMenu(Player p, List<MenuItem> items) {
-        List<MenuItem> visibleItems = items.stream().filter(item -> item.isVisible(p)).toList();
+        List<MenuItem> visibleItems = items.stream().filter(item -> item.isAvailable(p)).toList();
         TextureAsset[] icons = visibleItems.stream().map(item -> item.getIcon(p)).toArray(TextureAsset[]::new);
         String[] labels = visibleItems.stream().map(MenuItem::getLabel).toArray(String[]::new);
 

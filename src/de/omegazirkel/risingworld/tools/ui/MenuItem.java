@@ -96,9 +96,10 @@ public class MenuItem {
     }
 
     public boolean isVisible(Player player) {
-        if (!PluginShortcutVisibility.isVisible(pluginName, player)) {
-            return false;
-        }
+        return PluginShortcutVisibility.isVisible(pluginName, player) && isAvailable(player);
+    }
+
+    boolean isAvailable(Player player) {
         if (visibility == null) {
             return true;
         }

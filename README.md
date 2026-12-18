@@ -1,10 +1,12 @@
 # OZTools (Tools for other plugins)
 
+Requires Rising World 0.9.4.5. Batch updates verify and install Tools first. If that fails, the remaining plugins stay untouched. The installer remembers its catalog across restarts and lists Inventory Utils. Color selection, button styling and area boundaries have been corrected.
+
 Open **Privacy** in the plugin shortcut menu or run `/ozt privacy`. The overlay shows one tab per active external purpose. Players can review, grant, or withdraw permission in those tabs or in the external-data section of `/ozt config`. Admins can list declined decisions with `/ozt privacy PAGE` or open **Declined approvals** from the shortcut menu. A pending choice produces one native information dialog on login; a declined choice produces a native warning on each login. Declining never disconnects the player, even if an older world settings file still contains `privacy.rejectAction=kick`. The admin UI labels for WebSockets and plugin routes are localized in German and English.
 
 `DiscordBridge.sendTextMessage(message, channelId, image, topic)` optionally routes plugin events to a Discord thread. It returns `false` and logs a warning if the installed Discord Connect lacks the topic API. The existing overloads retain direct-channel delivery. Install this Tools build before consumers that use the new overload.
 
-**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4 JAR.
+**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4.5 JAR.
 
 The authenticated Manager GameConnector advertises `gameDefinitionsV1` for item,
 NPC and clothing catalogs. Each category exposes the exact native game version and build,

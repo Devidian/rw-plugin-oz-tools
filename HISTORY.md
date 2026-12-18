@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.37.0] - 2026-12-18
+
+- Batch updates verify and install Tools first. If that fails, the remaining plugins stay untouched. The installer remembers its catalog across restarts and lists Inventory Utils. Color selection, button styling and area boundaries have been corrected.
+- Install Tools before updating dependent plugins. Reload once after successful staging. Existing player preferences remain in place.
+- Requires Rising World 0.9.4.5.
+
 ## [0.36.1] - 2026-12-14
 
 - Connect directly to `wss://rw-manager.omega-zirkel.de/ws` by default so an outage of the legacy proxy no longer interrupts new connections using the default settings.
