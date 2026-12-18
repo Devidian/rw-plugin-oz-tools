@@ -1,0 +1,1 @@
+- Updated the shared HTTP client and core libraries, Jackson and Log4j to address security advisories. Existing plugin settings remain unchanged.

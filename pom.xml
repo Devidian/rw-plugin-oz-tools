@@ -34,6 +34,19 @@
 		</repository>
 	</repositories>
 
+	<!-- Keep JDA's transitive Jackson modules on the same patched release. -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.fasterxml.jackson</groupId>
+				<artifactId>jackson-bom</artifactId>
+				<version>2.23.1</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<dependencies>
 
 		<!-- dependencies for DiscordPlugin -->
@@ -62,7 +75,7 @@
 		<dependency>
 			<groupId>org.apache.httpcomponents.client5</groupId>
 			<artifactId>httpclient5</artifactId>
-			<version>5.6.1</version>
+			<version>5.7</version>
 		</dependency>
 
 		<!-- JSON -->
@@ -83,19 +96,19 @@
 		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-api</artifactId>
-			<version>2.26.0</version>
+			<version>2.26.1</version>
 		</dependency>
 
 		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-core</artifactId>
-			<version>2.26.0</version>
+			<version>2.26.1</version>
 		</dependency>
 
 		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-slf4j2-impl</artifactId>
-			<version>2.26.0</version>
+			<version>2.26.1</version>
 		</dependency>
 
 		<!-- RisingWorld API -->
