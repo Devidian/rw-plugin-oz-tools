@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.38.0] - 2026-12-18
+
+- Zone icons now appear in the compact Land Claim HUD when available. Other notifications keep their usual position.
+- Opening the inventory hides the indicators even when inventory shortcuts are disabled.
+- Requires Rising World 0.9.4.5. Install Tools before Land Claim 0.26.0.
+
 ## [0.37.0] - 2026-12-18
 
 - Batch updates verify and install Tools first. If that fails, the remaining plugins stay untouched. The installer remembers its catalog across restarts and lists Inventory Utils. Color selection, button styling and area boundaries have been corrected.
