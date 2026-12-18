@@ -1,0 +1,1 @@
+- Embed zone indicators in an optional HUD row while keeping other notifications in the shared panel. Keep indicators hidden during inventory use even with shortcuts disabled.

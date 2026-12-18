@@ -35,6 +35,10 @@ public final class ItemInspectorPanel extends OZUIElement {
     private int slot;
     private SlotType slotType;
 
+    static boolean isInventoryOpen(Player player) {
+        return player != null && Boolean.TRUE.equals(player.getAttribute(INVENTORY_OPEN));
+    }
+
     public static void inventoryOpened(Player player) {
         if (player == null) return;
         player.setAttribute(INVENTORY_OPEN, Boolean.TRUE);
@@ -60,7 +64,7 @@ public final class ItemInspectorPanel extends OZUIElement {
             remove(player, RESULT);
             return;
         }
-        if (Boolean.TRUE.equals(player.getAttribute(INVENTORY_OPEN))) {
+        if (isInventoryOpen(player)) {
             ItemInspectorPanel panel = new ItemInspectorPanel(player);
             player.setAttribute(PANEL, panel);
             player.addUIElement(panel, UITarget.Inventory);
@@ -122,7 +126,7 @@ public final class ItemInspectorPanel extends OZUIElement {
 
     private boolean mayUse(Player actor) {
         return actor != null && actor.getAttribute(PANEL) == this && actor.isConnected()
-                && Boolean.TRUE.equals(actor.getAttribute(INVENTORY_OPEN)) && ToolsPlayerPreferences.showItemInspector(actor);
+                && isInventoryOpen(actor) && ToolsPlayerPreferences.showItemInspector(actor);
     }
 
     private void select(PlayerUIElementDropItemEvent event) {

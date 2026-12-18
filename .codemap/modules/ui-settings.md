@@ -7,6 +7,8 @@ Reusable overlays, player settings and privacy UI. Shared settings and UI contra
 
 ## Source and tests
 
+- [SharedIndicatorPanel](../../src/de/omegazirkel/risingworld/tools/ui/SharedIndicatorPanel.java) routes zone icons to the optional player UIElement attribute `tools.ui.zoneIndicatorHost`. [Routing test](../../src-test/de/omegazirkel/risingworld/tools/ui/ZoneIndicatorTest.java).
+
 - [`UITheme`](../../src/de/omegazirkel/risingworld/tools/ui/theme/UITheme.java) loads server-wide shared UI roles and optional local images, and lets persistent UI subscribe to palette changes. [Theme documentation](../../docs/ui-themes.md) describes discovery, fallback and reload behavior.
 
 - [Scoped UI registration tests](../../src-test/de/omegazirkel/risingworld/tools/ui/PluginUiRegistrationTest.java) cover owner replacement, stale menu actions and exact panel generation retirement. The settings overlay removes the retired panel on the server thread.

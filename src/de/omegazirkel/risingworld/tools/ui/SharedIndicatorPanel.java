@@ -6,6 +6,7 @@ import java.util.List;
 import net.risingworld.api.assets.TextureAsset;
 import net.risingworld.api.objects.Player;
 import net.risingworld.api.ui.UITarget;
+import net.risingworld.api.ui.UIElement;
 import net.risingworld.api.ui.style.Align;
 import net.risingworld.api.ui.style.DisplayStyle;
 import net.risingworld.api.ui.style.FlexDirection;
@@ -24,12 +25,18 @@ public class SharedIndicatorPanel extends OZUIElement {
             remove(player);
             return;
         }
-        if (InventoryOverlayPanel.isVisible(player)) {
+        // The shortcut panel is optional even while the native inventory is open.
+        if (ItemInspectorPanel.isInventoryOpen(player) || InventoryOverlayPanel.isVisible(player)) {
             remove(player);
             return;
         }
         remove(player);
         List<SharedIndicator> indicators = SharedIndicators.visibleIndicators(player);
+        if (player.getAttribute("tools.ui.zoneIndicatorHost") instanceof UIElement host) {
+            List<SharedIndicator> zones = indicators.stream().filter(SharedIndicatorPanel::isZone).toList();
+            updateZoneRow(player, host, zones);
+            indicators = indicators.stream().filter(icon -> !isZone(icon)).toList();
+        }
         if (indicators.isEmpty()) {
             return;
         }
@@ -90,7 +97,44 @@ public class SharedIndicatorPanel extends OZUIElement {
         addChild(container);
     }
 
-    private OZUIElement indicatorElement(Player player, SharedIndicator indicator) {
+    static boolean isZone(SharedIndicator indicator) {
+        String key = indicator.getIconKey();
+        return key.startsWith("zone-") && key.endsWith("-indicator");
+    }
+
+    private static void updateZoneRow(Player player, UIElement host, List<SharedIndicator> zones) {
+        if (zones.isEmpty()) {
+            if (host.getChildCount() > 0) host.removeAllChilds();
+            return;
+        }
+        List<String> keys = zones.stream().map(SharedIndicator::getIconKey).toList();
+        if (host.getChildCount() == 1 && host.getChilds().getFirst() instanceof ZoneRow row
+                && row.keys.equals(keys) && row.getChildCount() == keys.size()) return;
+        host.removeAllChilds();
+        ZoneRow row = new ZoneRow(keys);
+        for (SharedIndicator zone : zones) {
+            OZUIElement icon = indicatorElement(player, zone);
+            if (icon != null) {
+                if (row.getChildCount() == 0) icon.style.marginLeft.set(0);
+                icon.setBackgroundColor(0x00000000);
+                row.addChild(icon);
+            }
+        }
+        if (row.getChildCount() > 0) host.addChild(row);
+    }
+
+    private static final class ZoneRow extends UIElement {
+        private final List<String> keys;
+
+        ZoneRow(List<String> keys) {
+            this.keys = keys;
+            style.position.set(Position.Relative);
+            style.flexDirection.set(FlexDirection.Row);
+            style.height.set(24, Unit.Pixel);
+        }
+    }
+
+    private static OZUIElement indicatorElement(Player player, SharedIndicator indicator) {
         TextureAsset icon = AssetManager.getIcon(player, indicator.getIconKey());
         if (icon == null) {
             return null;

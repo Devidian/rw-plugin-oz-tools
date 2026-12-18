@@ -45,3 +45,5 @@ Discord event thread routing is implemented locally; Development Discord validat
 
 Cached SQLite stores flush during shutdown. Scoped menu and settings registration, update UI dispatch and permission template copying are available in Tools.
 Validate panel removal and replacement with connected players before adopting the scoped registration API in feature plugins.
+
+- [x] Verify inventory hiding and embedded zone icons.
