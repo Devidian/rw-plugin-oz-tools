@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [0.38.1] - 2026-12-18
+
+- The privacy menu now explains which permission covers Manager web chat and which covers in-game participation and profile details.
+- Updated shared libraries address security vulnerabilities. Existing settings are preserved.
+- Requires Rising World 0.9.4.5. Install Tools before updating Advanced Chat and Global Intercom.
+- Updated HttpClient to 5.7, HttpCore to 5.5.1, Jackson BOM to 2.23.1 and Log4j to 2.26.1.
+
 ## [0.38.0] - 2026-12-18
 
 - Zone icons now appear in the compact Land Claim HUD when available. Other notifications keep their usual position.

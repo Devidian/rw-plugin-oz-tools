@@ -724,7 +724,7 @@ package; ZIP assembly also excludes stale legacy settings and translations.
 Cached SQLite stores flush during shutdown. Scoped menu and settings registration, update UI dispatch and permission template copying are available in Tools.
 Scoped settings, data and admin panels are removed on the server thread when the displayed registration ends or is replaced.
 
-Advanced Chat uses an independent consent purpose and requires explicit Manager protocol confirmation. Discord and Advanced Chat decisions remain manageable when their connection is unavailable.
+With Advanced Chat 0.4.1, Manager consent covers verified web chat access. Advanced Chat consent covers in-game participation and sharing group and language. Advanced Chat uses an independent consent purpose and requires explicit Manager protocol confirmation. Discord and Advanced Chat decisions remain manageable when their connection is unavailable.
 
 ### Optional chat routing and colors
 

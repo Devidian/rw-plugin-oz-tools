@@ -1,5 +1,6 @@
 # PLANS.md
 
+- [x] Clarify chat permissions and update the shared HTTP, Jackson and Log4j libraries.
 - [x] Add inventory item inspection, server-wide themes, catalog pagination and long text editing.
 
 - [x] Add authenticated, bounded GameConnector requests and category-specific native definition export.
