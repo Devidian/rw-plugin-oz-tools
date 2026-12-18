@@ -1,0 +1,1 @@
+- Explain Manager web chat and the separate Advanced Chat in-game permission.
