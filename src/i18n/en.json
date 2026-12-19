@@ -86,6 +86,7 @@
       "privacy": "Privacy",
       "privacyAdmin": "Declined approvals",
       "shortcut": {
+        "approvals": "Approvals",
         "action": "PH_PLUGIN_NAME · PH_ACTION",
         "previousTabs": "Previous tabs",
         "nextTabs": "Next tabs"

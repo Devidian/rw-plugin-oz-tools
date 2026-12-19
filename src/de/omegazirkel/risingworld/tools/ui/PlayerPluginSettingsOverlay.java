@@ -50,6 +50,8 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
     static final float PANEL_WIDTH = 90f;
     static final float SIDEBAR_WIDTH = 17.6f;
     private static final float SIDEBAR_SHARE = 100f * SIDEBAR_WIDTH / PANEL_WIDTH;
+    private static final int TAB_TOP = 8;
+    private static final int TAB_HEIGHT = 42;
     private static final float NAV_LIST_TOP = 5f;
     private static final float PAGE_CONTROL_HEIGHT = 4.5f;
     private static final float FOOTER_BUTTON_HEIGHT = 4.5f;
@@ -107,16 +109,20 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
 
         this.tabBar = new UIElement();
         this.tabBar.setPivot(Pivot.UpperLeft);
+        this.tabBar.style.position.set(Position.Absolute);
         this.tabBar.style.left.set(4, Unit.Percent);
-        this.tabBar.style.top.set(8, Unit.Pixel);
+        this.tabBar.style.top.set(TAB_TOP, Unit.Pixel);
         this.tabBar.style.width.set(92, Unit.Percent);
-        this.tabBar.style.height.set(42, Unit.Pixel);
+        this.tabBar.style.height.set(TAB_HEIGHT, Unit.Pixel);
         contentPanel.addChild(this.tabBar);
 
         this.content = new UIElement();
         this.content.setPivot(Pivot.UpperLeft);
-        this.content.style.top.set(50, Unit.Pixel);
-        this.content.setSize(100, 92, true);
+        this.content.style.position.set(Position.Absolute);
+        this.content.style.left.set(0, Unit.Pixel);
+        this.content.style.right.set(0, Unit.Pixel);
+        this.content.style.top.set(TAB_TOP + TAB_HEIGHT, Unit.Pixel);
+        this.content.style.bottom.set(0, Unit.Pixel);
         contentPanel.addChild(this.content);
 
         updateUI();

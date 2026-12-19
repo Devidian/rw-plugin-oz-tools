@@ -7,16 +7,16 @@ Reusable overlays, player settings and privacy UI. Shared settings and UI contra
 
 ## Source and tests
 
-- [InventorySidebar](../../src/de/omegazirkel/risingworld/tools/ui/InventorySidebar.java) orders per-player panels by priority and ID under UITarget.Inventory. [ItemSlot](../../src/de/omegazirkel/risingworld/tools/ui/ItemSlot.java) renders icons, counts and tooltips independently. [Inspector](../../src/de/omegazirkel/risingworld/tools/ui/ItemInspectorPanel.java) owns selection and validation.
+- [InventorySidebar](../../src/de/omegazirkel/risingworld/tools/ui/InventorySidebar.java) retains per-player registrations across closes and mounts one ordered root under UITarget.Inventory only while open. [ItemSlot](../../src/de/omegazirkel/risingworld/tools/ui/ItemSlot.java) renders icons, counts and tooltips independently. [Inspector](../../src/de/omegazirkel/risingworld/tools/ui/ItemInspectorPanel.java) owns selection and validation.
 
-- [SharedIndicatorPanel](../../src/de/omegazirkel/risingworld/tools/ui/SharedIndicatorPanel.java) routes zone icons to the optional player UIElement attribute `tools.ui.zoneIndicatorColumn` or the legacy horizontal `tools.ui.zoneIndicatorHost`. [Routing test](../../src-test/de/omegazirkel/risingworld/tools/ui/ZoneIndicatorTest.java).
+- [SharedIndicatorPanel](../../src/de/omegazirkel/risingworld/tools/ui/SharedIndicatorPanel.java) routes zone icons to the optional player UIElement attribute `tools.ui.zoneIndicatorColumn` or the legacy horizontal `tools.ui.zoneIndicatorHost`. Without a host, zones stay at the lower left and never enter the upper notification panel. [Routing test](../../src-test/de/omegazirkel/risingworld/tools/ui/ZoneIndicatorTest.java).
 
 - [`UITheme`](../../src/de/omegazirkel/risingworld/tools/ui/theme/UITheme.java) loads server-wide shared UI roles and optional local images, and lets persistent UI subscribe to palette changes. [Theme documentation](../../docs/ui-themes.md) describes discovery, fallback and reload behavior.
 
 - [Scoped UI registration tests](../../src-test/de/omegazirkel/risingworld/tools/ui/PluginUiRegistrationTest.java) cover owner replacement, stale menu actions and exact panel generation retirement. The settings overlay removes the retired panel on the server thread.
 
-- [`InventoryOverlayPanel`](../../src/de/omegazirkel/risingworld/tools/ui/InventoryOverlayPanel.java) attaches and replaces shortcut panels on the active Tools server-thread dispatcher. Labels default to off and both layouts expose tooltips.
-- [`PlayerPluginSettingsOverlay`](../../src/de/omegazirkel/risingworld/tools/ui/PlayerPluginSettingsOverlay.java)
+- [`InventoryOverlayPanel`](../../src/de/omegazirkel/risingworld/tools/ui/InventoryOverlayPanel.java) attaches and replaces shortcut panels on the active Tools server-thread dispatcher. Labels default to off and both layouts expose tooltips. [InventoryShortcutLayout](../../src/de/omegazirkel/risingworld/tools/ui/InventoryShortcutLayout.java) selects the lower row or upward wrapping using debugger proportions and estimated capacity. [Layout tests](../../src-test/de/omegazirkel/risingworld/tools/ui/InventoryShortcutLayoutTest.java).
+- [`PlayerPluginSettingsOverlay`](../../src/de/omegazirkel/risingworld/tools/ui/PlayerPluginSettingsOverlay.java) anchors the shared tab content between the navigation and the panel bottom.
 - [`PlayerPluginSettings`](../../src/de/omegazirkel/risingworld/tools/ui/PlayerPluginSettings.java)
 - [`BasePluginOverlayWithPagedTabs`](../../src/de/omegazirkel/risingworld/tools/ui/BasePluginOverlayWithPagedTabs.java) displays runtime-discovered tabs in pages above an overlay's body.
 - [`ToolsPrivacyOverlay`](../../src/de/omegazirkel/risingworld/tools/ui/ToolsPrivacyOverlay.java)

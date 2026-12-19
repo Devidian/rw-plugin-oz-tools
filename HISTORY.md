@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.39.0] - 2026-12-19
+
+- Attach the shared inventory sidebar only while inventory is open and detach it before reordering panels to prevent duplicate Wallet displays.
+- Zone icons stay at the lower left while the Land Claim HUD loads or reloads.
+- Shortcut labels omit OZ prefixes and shorten the admin approvals action. Tooltips retain the full names.
+- Inventory shortcuts wrap above the inventory instead of beside chat. Plugin Manager tabs now share a content area bounded by the navigation and panel bottom.
 - Added InventorySidebar and ItemSlot. The Inspector uses both and keeps its native handle checks.
 
 ## [0.38.2] - 2026-12-19

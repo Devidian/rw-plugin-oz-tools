@@ -24,6 +24,7 @@ import net.risingworld.api.ui.style.Justify;
 import net.risingworld.api.ui.style.Pivot;
 import net.risingworld.api.ui.style.Position;
 import net.risingworld.api.ui.style.ScaleMode;
+import net.risingworld.api.ui.style.StyleKeyword;
 import net.risingworld.api.ui.style.TextAnchor;
 import net.risingworld.api.ui.style.Unit;
 import net.risingworld.api.ui.style.Wrap;
@@ -31,12 +32,10 @@ import net.risingworld.api.ui.style.Wrap;
 public class InventoryOverlayPanel extends OZUIElement {
     private static final String PLAYER_ATTRIBUTE = "tools.ui.inventoryOverlayPanel";
     private static final String MENU_ATTRIBUTE = "tools.ui.shortcutMenuPanel";
-    private static final float WIDTH_WITH_LABEL = 75;
+    private static final float WIDTH_WITH_LABEL = InventoryShortcutLayout.LABEL_WIDTH;
     private static final int LARGE_MENU_WIDTH_PERCENT = 95;
     private static final int ICONS_PER_ROW = 16;
     private static final int LABELS_PER_ROW = 12;
-    private static final int OVERFLOW_ICONS_PER_ROW = 7;
-    private static final int OVERFLOW_LABELS_PER_ROW = 5;
     private final AtomicBoolean activated = new AtomicBoolean();
 
     public static void show(Player player) {
@@ -123,9 +122,61 @@ public class InventoryOverlayPanel extends OZUIElement {
 
         boolean showLabel = ToolsPlayerPreferences.showInventoryShortcutLabels(player);
         int scale = modal ? ToolsPlayerPreferences.quickMenuScale(player) : 1;
-        boolean largeMenu = modal && scale > 1;
+        OZUIElement container = new OZUIElement();
+        if (modal) attachMenu(player, container, buttons.size(), showLabel, scale);
+        else attachInventory(player, container, buttons.size(), showLabel);
+
+        Map<String, Integer> actionsPerPlugin = new HashMap<>();
+        for (MenuItem item : buttons) {
+            actionsPerPlugin.merge(item.getPluginName(), 1, Integer::sum);
+        }
+        for (MenuItem item : buttons) {
+            AdvancedButton button = buttonElement(player, item, modal, scale, showLabel);
+            button.setTextTooltip(shortcutTooltip(player, item, actionsPerPlugin.get(item.getPluginName()) > 1));
+            container.addChild(button);
+        }
+    }
+
+    private void attachInventory(Player player, OZUIElement grid, int count, boolean labels) {
+        var layout = InventoryShortcutLayout.measure(count, labels,
+                player.getScreenResolutionX(), player.getScreenResolutionY());
+        grid.setPickable(false);
+        grid.style.flexDirection.set(FlexDirection.Row);
+        grid.style.flexWrap.set(layout.above() ? Wrap.WrapReverse : Wrap.NoWrap);
+        grid.style.justifyContent.set(Justify.FlexStart);
+        grid.style.alignContent.set(Align.FlexStart);
+        grid.style.height.set(StyleKeyword.Auto);
+        grid.style.flexShrink.set(0);
+
+        UIElement anchor = grid;
+        if (layout.scroll()) {
+            UIScrollView viewport = new UIScrollView(UIScrollView.ScrollViewMode.Vertical);
+            viewport.setHorizontalScrollerVisibility(UIScrollView.ScrollerVisibility.Hidden);
+            viewport.setVerticalScrollerVisibility(UIScrollView.ScrollerVisibility.Auto);
+            viewport.setMouseWheelScrollSize(layout.rowHeight());
+            viewport.style.height.set(16, Unit.Percent);
+            grid.style.position.set(Position.Relative);
+            grid.style.width.set(100, Unit.Percent);
+            viewport.addChild(grid);
+            anchor = viewport;
+        }
+        anchor.setPivot(Pivot.UpperLeft);
+        anchor.style.position.set(Position.Absolute);
+        anchor.style.left.set(InventoryShortcutLayout.LEFT_PERCENT, Unit.Percent);
+        anchor.style.width.set(InventoryShortcutLayout.WIDTH_PERCENT, Unit.Percent);
+        if (layout.above()) {
+            anchor.style.bottom.set(InventoryShortcutLayout.FAR_EDGE_PERCENT, Unit.Percent);
+            anchor.style.marginBottom.set(InventoryShortcutLayout.MARGIN, Unit.Pixel);
+        } else {
+            anchor.style.top.set(InventoryShortcutLayout.FAR_EDGE_PERCENT, Unit.Percent);
+            anchor.style.marginTop.set(InventoryShortcutLayout.MARGIN, Unit.Pixel);
+        }
+        addChild(anchor);
+    }
+
+    private void attachMenu(Player player, OZUIElement container, int count, boolean showLabel, int scale) {
+        boolean largeMenu = scale > 1;
         int singleRowCapacity = showLabel ? LABELS_PER_ROW : ICONS_PER_ROW;
-        boolean overflow = !modal && buttons.size() > singleRowCapacity;
         int largeMenuColumns = 3;
         if (largeMenu && player.getScreenResolutionX() > 0) {
             int cardWidth = (int) ((showLabel ? WIDTH_WITH_LABEL : 52) + 8) * scale;
@@ -134,25 +185,18 @@ public class InventoryOverlayPanel extends OZUIElement {
             // the same column count or it creates empty scrollable rows.
             largeMenuColumns = Math.max(1, usableWidth / cardWidth);
         }
-        int perRow = largeMenu ? largeMenuColumns
-                : overflow ? (showLabel ? OVERFLOW_LABELS_PER_ROW : OVERFLOW_ICONS_PER_ROW)
-                : singleRowCapacity;
+        int perRow = largeMenu ? largeMenuColumns : singleRowCapacity;
         int rowHeight = (showLabel ? 74 : 60) * scale;
-        int rows = (buttons.size() + perRow - 1) / perRow;
+        int rows = (count + perRow - 1) / perRow;
         int contentHeight = rows * rowHeight + 8;
         int screenHeight = player.getScreenResolutionY() > 0 ? player.getScreenResolutionY() : 720;
         boolean scrollMenu = largeMenu && contentHeight + 8 > screenHeight * 0.85f;
-        OZUIElement container = new OZUIElement();
-        container.setPivot(scrollMenu ? Pivot.UpperLeft : modal ? Pivot.MiddleCenter : overflow ? Pivot.UpperLeft : Pivot.UpperCenter);
+        container.setPivot(scrollMenu ? Pivot.UpperLeft : Pivot.MiddleCenter);
         if (scrollMenu) container.setPosition(0, 0, false);
-        else if (modal) container.setPosition(50, 50, true);
-        else if (overflow) {
-            container.style.left.set(16, Unit.Pixel);
-            container.style.top.set(19, Unit.Percent);
-        } else container.setPosition(50, 80, true);
+        else container.setPosition(50, 50, true);
         // Leave room for padding and rounding inside the vertical scroll view.
         if (largeMenu) container.style.width.set(scrollMenu ? 99 : LARGE_MENU_WIDTH_PERCENT, Unit.Percent);
-        else container.style.width.set(overflow ? (showLabel ? 423 : 428) : (showLabel ? 1004 : 968), Unit.Pixel);
+        else container.style.width.set(showLabel ? 1004 : 968, Unit.Pixel);
         container.style.height.set(contentHeight, Unit.Pixel);
         container.style.position.set(Position.Absolute);
         container.style.display.set(DisplayStyle.Flex);
@@ -166,17 +210,6 @@ public class InventoryOverlayPanel extends OZUIElement {
         container.style.paddingLeft.set(4);
         container.style.paddingRight.set(4);
         container.setBackgroundColor(0, 0, 0, 0);
-        if (!modal) container.setPickable(false);
-
-        Map<String, Integer> actionsPerPlugin = new HashMap<>();
-        for (MenuItem item : buttons) {
-            actionsPerPlugin.merge(item.getPluginName(), 1, Integer::sum);
-        }
-        for (MenuItem item : buttons) {
-            AdvancedButton button = buttonElement(player, item, modal, scale, showLabel);
-            button.setTextTooltip(shortcutTooltip(player, item, actionsPerPlugin.get(item.getPluginName()) > 1));
-            container.addChild(button);
-        }
 
         if (scrollMenu) {
             UIScrollView viewport = new UIScrollView(UIScrollView.ScrollViewMode.Vertical);
@@ -188,6 +221,23 @@ public class InventoryOverlayPanel extends OZUIElement {
             viewport.addChild(container);
             addChild(viewport);
         } else addChild(container);
+    }
+
+    private static String shortcutLabel(Player player, MenuItem item) {
+        String label = item.getLabel();
+        if (OZTools.name.equals(item.getPluginName())) {
+            I18n texts = I18n.getInstance(OZTools.name);
+            if (texts.get("tc.menu.privacyAdmin", player).equals(label)) {
+                return texts.get("tc.menu.shortcut.approvals", player);
+            }
+        }
+        return compactPluginLabel(label);
+    }
+
+    static String compactPluginLabel(String label) {
+        if (label == null) return "";
+        // Registered names include "OZ - Inventory Utils", "OZ Events" and "OZMail".
+        return label.replaceFirst("^OZ(?:\\s+-\\s+|\\s+|(?=[A-Z][a-z]))(?=\\S)", "");
     }
 
     private static String shortcutTooltip(Player player, MenuItem item, boolean multipleActions) {
@@ -219,12 +269,13 @@ public class InventoryOverlayPanel extends OZUIElement {
                 })));
         button.setPivot(Pivot.UpperLeft);
         button.style.position.set(Position.Relative);
-        button.style.width.set((showLabel ? WIDTH_WITH_LABEL : 52) * scale, Unit.Pixel);
-        button.style.height.set((showLabel ? 52 + 14 : 52) * scale, Unit.Pixel);
-        button.style.marginLeft.set(4 * scale);
-        button.style.marginRight.set(4 * scale);
-        button.style.marginTop.set(4 * scale);
-        button.style.marginBottom.set(4 * scale);
+        if (!modal) button.style.flexShrink.set(0);
+        button.style.width.set((showLabel ? WIDTH_WITH_LABEL : InventoryShortcutLayout.BUTTON_SIZE) * scale, Unit.Pixel);
+        button.style.height.set((InventoryShortcutLayout.BUTTON_SIZE + (showLabel ? InventoryShortcutLayout.LABEL_HEIGHT : 0)) * scale, Unit.Pixel);
+        button.style.marginLeft.set(InventoryShortcutLayout.MARGIN * scale);
+        button.style.marginRight.set(InventoryShortcutLayout.MARGIN * scale);
+        button.style.marginTop.set(InventoryShortcutLayout.MARGIN * scale);
+        button.style.marginBottom.set(InventoryShortcutLayout.MARGIN * scale);
         button.setHoverBorderWidth(1);
         button.setBorderEdgeRadius(4, false);
 
@@ -251,7 +302,7 @@ public class InventoryOverlayPanel extends OZUIElement {
         }
 
         if (showLabel) {
-            UILabel label = new UILabel(registration.getLabel());
+            UILabel label = new UILabel(shortcutLabel(player, registration));
             label.setPivot(Pivot.UpperCenter);
             label.style.position.set(Position.Absolute);
             label.style.left.set(50, Unit.Percent);

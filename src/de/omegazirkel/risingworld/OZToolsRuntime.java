@@ -82,6 +82,7 @@ class OZToolsRuntime extends Plugin {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
                 InventoryOverlayPanel.removeMenu(player);
+                InventorySidebar.hide(player);
                 ItemInspectorPanel.clear(player);
                 player.hideInventory();
                 player.closeAllActiveUIWindows();
@@ -334,6 +335,7 @@ class OZToolsRuntime extends Plugin {
                 if (player != null && player.isConnected()) {
                     InventoryOverlayPanel.remove(player);
                     InventoryOverlayPanel.removeMenu(player);
+                    InventorySidebar.hide(player);
                     ItemInspectorPanel.clear(player);
                     player.hideInventory();
                 }
@@ -356,6 +358,7 @@ class OZToolsRuntime extends Plugin {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
                 InventoryOverlayPanel.removeMenu(player);
+                InventorySidebar.hide(player);
                 ItemInspectorPanel.clear(player);
                 InventorySidebar.clear(player);
                 player.hideInventory();
@@ -455,6 +458,7 @@ class OZToolsRuntime extends Plugin {
     public void onPlayerDisconnect(PlayerDisconnectEvent event) {
         ItemInspectorPanel.clear(event.getPlayer());
         InventorySidebar.clear(event.getPlayer());
+        SharedIndicatorManager.hide(event.getPlayer());
         if (event.getPlayer() != null) event.getPlayer().deleteAttribute("tools.privacy.loginNoticeShown");
     }
 
@@ -465,7 +469,9 @@ class OZToolsRuntime extends Plugin {
             SharedIndicatorManager.hide(player);
             InventoryOverlayPanel.show(player);
             ItemInspectorPanel.inventoryOpened(player);
+            InventorySidebar.show(player);
         } else {
+            InventorySidebar.hide(player);
             ItemInspectorPanel.inventoryClosed(player);
             InventoryOverlayPanel.remove(player);
             SharedIndicatorManager.refresh(player);

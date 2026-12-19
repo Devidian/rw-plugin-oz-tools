@@ -20,6 +20,8 @@ import net.risingworld.api.ui.style.Wrap;
 public class SharedIndicatorPanel extends OZUIElement {
     private static final String PLAYER_ATTRIBUTE = "tools.ui.sharedIndicatorPanel";
 
+    private static final String ZONE_FALLBACK = "tools.ui.zoneIndicatorFallback";
+
     public static void refresh(Player player) {
         if (player == null || !player.isConnected() || !player.isSpawned()) {
             remove(player);
@@ -30,15 +32,31 @@ public class SharedIndicatorPanel extends OZUIElement {
             remove(player);
             return;
         }
-        remove(player);
+        removePanel(player, PLAYER_ATTRIBUTE);
         List<SharedIndicator> indicators = SharedIndicators.visibleIndicators(player);
         Object column = player.getAttribute("tools.ui.zoneIndicatorColumn");
         boolean vertical = column instanceof UIElement;
+        List<SharedIndicator> zones = indicators.stream().filter(SharedIndicatorPanel::isZone).toList();
         if ((vertical ? column : player.getAttribute("tools.ui.zoneIndicatorHost")) instanceof UIElement host) {
-            List<SharedIndicator> zones = indicators.stream().filter(SharedIndicatorPanel::isZone).toList();
+            removePanel(player, ZONE_FALLBACK);
             updateZoneRow(player, host, zones, vertical);
-            indicators = indicators.stream().filter(icon -> !isZone(icon)).toList();
+        } else if (zones.isEmpty()) {
+            removePanel(player, ZONE_FALLBACK);
+        } else if (player.getAttribute(ZONE_FALLBACK) instanceof UIElement fallback) {
+            updateZoneRow(player, fallback, zones, true);
+        } else {
+            // Match the lower-left Land Claim column even before its HUD has attached.
+            UIElement fallback = new UIElement();
+            fallback.style.position.set(Position.Absolute);
+            fallback.style.left.set(6, Unit.Pixel);
+            fallback.style.bottom.set(130, Unit.Pixel);
+            fallback.setSize(24, 85, false);
+            fallback.setPickable(false);
+            updateZoneRow(player, fallback, zones, true);
+            player.addUIElement(fallback, UITarget.HUD);
+            player.setAttribute(ZONE_FALLBACK, fallback);
         }
+        indicators = notifications(indicators);
         if (indicators.isEmpty()) {
             return;
         }
@@ -52,11 +70,20 @@ public class SharedIndicatorPanel extends OZUIElement {
         if (player == null) {
             return;
         }
-        SharedIndicatorPanel panel = (SharedIndicatorPanel) player.getAttribute(PLAYER_ATTRIBUTE);
-        if (panel != null) {
-            player.removeUIElement(panel);
-            player.deleteAttribute(PLAYER_ATTRIBUTE);
+        removePanel(player, PLAYER_ATTRIBUTE);
+        removePanel(player, ZONE_FALLBACK);
+    }
+
+    private static void removePanel(Player player, String attribute) {
+        // UIElement remains compatible across plugin class loader changes.
+        if (player.getAttribute(attribute) instanceof UIElement panel) {
+            player.deleteAttribute(attribute);
+            if (player.isConnected()) player.removeUIElement(panel);
         }
+    }
+
+    static List<SharedIndicator> notifications(List<SharedIndicator> indicators) {
+        return indicators.stream().filter(icon -> !isZone(icon)).toList();
     }
 
     private SharedIndicatorPanel(Player player, List<SharedIndicator> indicators) {

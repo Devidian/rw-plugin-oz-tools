@@ -20,7 +20,7 @@ External-data purpose owners may register a decision listener through `ExternalD
 
 Player self-erasure is reserved for an explicitly configured Development test character. It is disabled by default.
 
-`/ozt open` displays a centered shortcut grid. The inventory shortcut grid fits 16 icons or 12 labeled entries in one centered row. With more entries, it wraps into 7-icon or 5-label rows in the left inventory area.
+`/ozt open` displays a centered shortcut grid. Up to 14 inventory shortcuts appear below the inventory if they fit in one row above the hotbar. Larger groups and rows that need more space start above the inventory and wrap upward from the left. Labels count toward the required space. Inventory and quick menu labels omit OZ prefixes. Hover for the full plugin name and action. A vertical scroll area keeps tall groups accessible. The game API exposes no native inventory rectangle or UI scale, so placement uses the proportions measured in the UI debugger.
 Players can choose x1, x2, or x3 button size for the dedicated `/ozt open` grid in Tools player settings. The inventory shortcut grid keeps its existing size.
 Shortcut labels default to off. Saved choices take precedence, and both layouts show tooltips.
 Players can hide the entire inventory shortcut grid in Tools player settings; `/ozt open` remains available.
@@ -385,7 +385,7 @@ Tools registers these shared icon keys by default:
 
 ## Inventory overlay buttons
 
-On the game thread, call `InventorySidebar.register(player, id, order, panel)` with a unique ID and a fresh panel. The transparent inventory column sorts by order then ID (Inspector 100, Wallet 200, Merger 300). The panel owns its pixel height. Call `updateStyle()` after resizing and `InventorySidebar.unregister(player, panel)` on hide or teardown. Native flex layout closes gaps. The SDK exposes the inventory layer only, so the column uses the former Wallet position plus an 8 px gap. Exact alignment with the native container depends on client scaling.
+On the game thread, call `InventorySidebar.register(player, id, order, panel)` with a unique ID and a fresh panel. The transparent inventory column sorts by order then ID (Inspector 100, Wallet 200, Merger 300). Registration persists across inventory closes. Tools attaches the sidebar only while the inventory is open and detaches it before reordering live children. The panel owns its pixel height. Call `updateStyle()` after resizing and `InventorySidebar.unregister(player, panel)` on hide or teardown. Native flex layout closes gaps. The SDK exposes the inventory layer only, so the column uses the former Wallet position plus an 8 px gap. Exact alignment with the native container depends on client scaling.
 
 Use `new ItemSlot(width, height)` independently. `showItem(item, language)` shows a localized tooltip. Use `showItemWithTooltip(item, text)` or `showCustom(texture, label, text)` for custom text, null to disable it, and `clear()` to reset. Enable click or drop explicitly and validate events in the consumer.
 
@@ -398,7 +398,7 @@ plugin are visible.
 
 ## Shared indicators
 
-When a HUD supplies an empty UIElement in the player attribute `tools.ui.zoneIndicatorHost`, Tools renders `zone-*-indicator` icons there. For a vertical stack, supply `tools.ui.zoneIndicatorColumn` instead. It takes precedence over the horizontal host. Removing both attributes restores the shared panel on refresh. Other icons stay in the shared panel.
+When a HUD supplies an empty UIElement in the player attribute `tools.ui.zoneIndicatorHost`, Tools renders `zone-*-indicator` icons there. For a vertical stack, supply `tools.ui.zoneIndicatorColumn` instead. It takes precedence over the horizontal host. Without either host, Tools keeps zones in a separate lower-left column until the HUD attaches. Other icons stay in the shared panel.
 
 Plugins can register lightweight HUD indicators with `SharedIndicators`. Tools
 hides the shared indicator panel while the player's inventory overlay is open

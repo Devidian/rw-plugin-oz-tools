@@ -1,6 +1,6 @@
 # PLANS.md
 
-- [ ] Verify inventory sidebar alignment, visibility and interaction after reload in game.
+- [x] Development player accepted the inventory sidebar, shortcut layout and labels, Manager bounds, zone icon placement and Wallet reload fix on 2026-12-19.
 
 - [x] Development player accepted fixed zone HUD placement and the left indicator column on 2026-12-19.
 

@@ -20,6 +20,8 @@ public final class InventorySidebar extends UIElement {
     private record Panel(String id, int order, UIElement view) {}
     private final List<Panel> panels = new ArrayList<>();
 
+    private boolean attached;
+
     private InventorySidebar() {
         // UITarget.Inventory exposes the layer, but no inventoryContainer bounds.
         setPivot(Pivot.UpperLeft);
@@ -35,7 +37,9 @@ public final class InventorySidebar extends UIElement {
         Objects.requireNonNull(view);
         if (id == null || id.isBlank()) throw new IllegalArgumentException("Missing panel id");
         if (!player.isConnected()) return;
-        var sidebar = player.getAttribute(KEY) instanceof InventorySidebar current ? current : new InventorySidebar();
+        Object previous = player.getAttribute(KEY);
+        if (previous instanceof UIElement && !(previous instanceof InventorySidebar)) clear(player);
+        var sidebar = previous instanceof InventorySidebar current ? current : new InventorySidebar();
         for (Panel panel : sidebar.panels) {
             if (panel.id.equals(id) && panel.view == view && panel.order == order) return;
             if (panel.id.equals(id) || panel.view == view) throw new IllegalArgumentException("Duplicate panel " + id);
@@ -46,28 +50,54 @@ public final class InventorySidebar extends UIElement {
         view.style.flexShrink.set(0);
         sidebar.panels.add(new Panel(id, order, view));
         sidebar.panels.sort(Comparator.comparingInt(Panel::order).thenComparing(Panel::id));
+        // The native API only appends children. Never reorder a live Wallet subtree.
+        if (sidebar.panels.getLast().view != view) sidebar.detach(player);
         sidebar.layoutPanels();
-        if (sidebar.panels.size() == 1) {
+        if (sidebar.panels.size() == 1) player.setAttribute(KEY, sidebar);
+        if (ItemInspectorPanel.isInventoryOpen(player)) show(player);
+    }
+
+    public static void show(Player player) {
+        if (player != null && player.isConnected() && player.getAttribute(KEY) instanceof InventorySidebar sidebar
+                && !sidebar.attached && ItemInspectorPanel.isInventoryOpen(player)) {
             player.addUIElement(sidebar, UITarget.Inventory);
-            player.setAttribute(KEY, sidebar);
+            sidebar.attached = true;
         }
+    }
+
+    public static void hide(Player player) {
+        if (player != null && player.getAttribute(KEY) instanceof InventorySidebar sidebar) sidebar.detach(player);
+    }
+
+    private void detach(Player player) {
+        if (!attached) return;
+        if (player.isConnected()) player.removeUIElement(this);
+        attached = false;
     }
 
     /** Identity check prevents a stale close from removing a replacement panel. */
     public static void unregister(Player player, UIElement view) {
         if (!(player.getAttribute(KEY) instanceof InventorySidebar sidebar)) return;
         if (!sidebar.panels.removeIf(panel -> panel.view == view)) return;
+        if (sidebar.panels.isEmpty()) {
+            clear(player);
+            return;
+        }
         sidebar.removeChild(view);
-        if (sidebar.panels.isEmpty()) clear(player);
-        else sidebar.layoutPanels();
+        sidebar.layoutPanels();
     }
 
     public static void clear(Player player) {
-        if (player == null || !(player.getAttribute(KEY) instanceof InventorySidebar sidebar)) return;
+        if (player == null || !(player.getAttribute(KEY) instanceof UIElement root)) return;
         player.deleteAttribute(KEY);
-        if (player.isConnected()) player.removeUIElement(sidebar);
-        sidebar.removeAllChilds();
-        sidebar.panels.clear();
+        if (root instanceof InventorySidebar sidebar) {
+            sidebar.detach(player);
+            sidebar.panels.clear();
+        } else if (player.isConnected()) {
+            // A previous plugin class loader shares only the native UIElement type.
+            player.removeUIElement(root);
+        }
+        root.removeAllChilds();
     }
 
     private void layoutPanels() {

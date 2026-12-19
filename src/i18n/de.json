@@ -86,6 +86,7 @@
       "privacy": "Datenschutz",
       "privacyAdmin": "Abgelehnte Freigaben",
       "shortcut": {
+        "approvals": "Freigaben",
         "action": "PH_PLUGIN_NAME · PH_ACTION",
         "previousTabs": "Vorherige Tabs",
         "nextTabs": "Nächste Tabs"
