@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [x] Development player accepted fixed zone HUD placement and the left indicator column on 2026-12-19.
+
 - [x] Clarify chat permissions and update the shared HTTP, Jackson and Log4j libraries.
 - [x] Add inventory item inspection, server-wide themes, catalog pagination and long text editing.
 

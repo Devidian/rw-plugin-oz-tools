@@ -1,0 +1,1 @@
+- Support a vertical zone indicator column alongside the existing horizontal layout.

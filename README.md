@@ -394,7 +394,7 @@ plugin are visible.
 
 ## Shared indicators
 
-When a HUD supplies an empty UIElement in the player attribute `tools.ui.zoneIndicatorHost`, Tools renders `zone-*-indicator` icons there. Removing the attribute restores the shared panel on refresh. Other icons stay in the shared panel.
+When a HUD supplies an empty UIElement in the player attribute `tools.ui.zoneIndicatorHost`, Tools renders `zone-*-indicator` icons there. For a vertical stack, supply `tools.ui.zoneIndicatorColumn` instead. It takes precedence over the horizontal host. Removing both attributes restores the shared panel on refresh. Other icons stay in the shared panel.
 
 Plugins can register lightweight HUD indicators with `SharedIndicators`. Tools
 hides the shared indicator panel while the player's inventory overlay is open
@@ -581,7 +581,7 @@ Rules:
 
 #### Shared indicators
 
-When a HUD supplies an empty UIElement in the player attribute `tools.ui.zoneIndicatorHost`, Tools renders `zone-*-indicator` icons there. Removing the attribute restores the shared panel on refresh. Other icons stay in the shared panel.
+When a HUD supplies an empty UIElement in the player attribute `tools.ui.zoneIndicatorHost`, Tools renders `zone-*-indicator` icons there. For a vertical stack, supply `tools.ui.zoneIndicatorColumn` instead. It takes precedence over the horizontal host. Removing both attributes restores the shared panel on refresh. Other icons stay in the shared panel.
 
 Use `SharedIndicators` for small HUD indicators that are visible only when a
 provider says they should be visible. Tools refreshes indicators on player

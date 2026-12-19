@@ -32,9 +32,11 @@ public class SharedIndicatorPanel extends OZUIElement {
         }
         remove(player);
         List<SharedIndicator> indicators = SharedIndicators.visibleIndicators(player);
-        if (player.getAttribute("tools.ui.zoneIndicatorHost") instanceof UIElement host) {
+        Object column = player.getAttribute("tools.ui.zoneIndicatorColumn");
+        boolean vertical = column instanceof UIElement;
+        if ((vertical ? column : player.getAttribute("tools.ui.zoneIndicatorHost")) instanceof UIElement host) {
             List<SharedIndicator> zones = indicators.stream().filter(SharedIndicatorPanel::isZone).toList();
-            updateZoneRow(player, host, zones);
+            updateZoneRow(player, host, zones, vertical);
             indicators = indicators.stream().filter(icon -> !isZone(icon)).toList();
         }
         if (indicators.isEmpty()) {
@@ -102,7 +104,7 @@ public class SharedIndicatorPanel extends OZUIElement {
         return key.startsWith("zone-") && key.endsWith("-indicator");
     }
 
-    private static void updateZoneRow(Player player, UIElement host, List<SharedIndicator> zones) {
+    private static void updateZoneRow(Player player, UIElement host, List<SharedIndicator> zones, boolean vertical) {
         if (zones.isEmpty()) {
             if (host.getChildCount() > 0) host.removeAllChilds();
             return;
@@ -111,11 +113,12 @@ public class SharedIndicatorPanel extends OZUIElement {
         if (host.getChildCount() == 1 && host.getChilds().getFirst() instanceof ZoneRow row
                 && row.keys.equals(keys) && row.getChildCount() == keys.size()) return;
         host.removeAllChilds();
-        ZoneRow row = new ZoneRow(keys);
+        ZoneRow row = new ZoneRow(keys, vertical);
         for (SharedIndicator zone : zones) {
             OZUIElement icon = indicatorElement(player, zone);
             if (icon != null) {
-                if (row.getChildCount() == 0) icon.style.marginLeft.set(0);
+                if (vertical || row.getChildCount() == 0) icon.style.marginLeft.set(0);
+                if (vertical) icon.style.marginRight.set(0);
                 icon.setBackgroundColor(0x00000000);
                 row.addChild(icon);
             }
@@ -126,11 +129,11 @@ public class SharedIndicatorPanel extends OZUIElement {
     private static final class ZoneRow extends UIElement {
         private final List<String> keys;
 
-        ZoneRow(List<String> keys) {
+        ZoneRow(List<String> keys, boolean vertical) {
             this.keys = keys;
             style.position.set(Position.Relative);
-            style.flexDirection.set(FlexDirection.Row);
-            style.height.set(24, Unit.Pixel);
+            style.flexDirection.set(vertical ? FlexDirection.Column : FlexDirection.Row);
+            if (!vertical) style.height.set(24, Unit.Pixel);
         }
     }
 
