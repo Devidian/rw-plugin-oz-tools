@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [0.38.2] - 2026-12-19
+
+- Zone icons now stack to the left of the Land Claim HUD with Land Claim 0.26.1. Older HUDs keep the horizontal layout.
+- Requires Rising World 0.9.4.5. Update Tools before Land Claim.
+
 ## [0.38.1] - 2026-12-18
 
 - The privacy menu now explains which permission covers Manager web chat and which covers in-game participation and profile details.
