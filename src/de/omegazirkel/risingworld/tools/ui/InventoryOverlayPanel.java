@@ -139,11 +139,11 @@ public class InventoryOverlayPanel extends OZUIElement {
 
     private void attachInventory(Player player, OZUIElement grid, int count, boolean labels) {
         var layout = InventoryShortcutLayout.measure(count, labels,
-                player.getScreenResolutionX(), player.getScreenResolutionY());
+                player.getScreenResolutionX(), player.getScreenResolutionY(), ToolsPlayerPreferences.alwaysAboveInventory(player));
         grid.setPickable(false);
         grid.style.flexDirection.set(FlexDirection.Row);
         grid.style.flexWrap.set(layout.above() ? Wrap.WrapReverse : Wrap.NoWrap);
-        grid.style.justifyContent.set(Justify.FlexStart);
+        grid.style.justifyContent.set(layout.above() ? Justify.FlexStart : Justify.Center);
         grid.style.alignContent.set(Align.FlexStart);
         grid.style.height.set(StyleKeyword.Auto);
         grid.style.flexShrink.set(0);

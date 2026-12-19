@@ -13,7 +13,6 @@ import de.omegazirkel.risingworld.tools.I18n;
 import net.risingworld.api.assets.TextureAsset;
 import net.risingworld.api.callbacks.Callback;
 import net.risingworld.api.objects.Player;
-import net.risingworld.api.ui.UITarget;
 
 public class PluginMenuManager {
     private static final List<MenuItem> menuItems = new CopyOnWriteArrayList<>();
@@ -55,14 +54,7 @@ public class PluginMenuManager {
                 .add(MenuItem.iconKey(OZTools.name, "menu-plugin-config", t().get("tc.menu.settings", player),
                         (p) -> {
                             p.hideRadialMenu(true);
-                            PlayerPluginSettingsOverlay overlay = (PlayerPluginSettingsOverlay) p
-                                    .getAttribute("tools.ui.overlay");
-                            if (overlay != null) {
-                                p.deleteAttribute("tools.ui.overlay");
-                            }
-                            overlay = new PlayerPluginSettingsOverlay(p);
-                            p.addUIElement(overlay, UITarget.Modal);
-                            p.setAttribute("tools.ui.overlay", overlay);
+                            PlayerPluginSettingsOverlay.openManager(p);
                         }));
         menuItemsCopy.add(MenuItem.iconKey(OZTools.name, "menu-privacy-shield",
                 t().get("tc.menu.privacy", player), ToolsPrivacyOverlay::show));

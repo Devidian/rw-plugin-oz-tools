@@ -20,6 +20,7 @@ import de.omegazirkel.risingworld.tools.settings.PlayerPluginAdminSettings;
 import net.risingworld.api.Server;
 import net.risingworld.api.objects.Player;
 import net.risingworld.api.ui.UIElement;
+import net.risingworld.api.ui.UITarget;
 import net.risingworld.api.ui.UILabel;
 import net.risingworld.api.ui.UIScrollView;
 import net.risingworld.api.ui.UIScrollView.ScrollViewMode;
@@ -339,7 +340,22 @@ public class PlayerPluginSettingsOverlay extends OverlayBackPanel {
                 PlayerPluginSettingsOverlay::removeRetiredPanel);
     }
 
+    public static void openManager(Player player) {
+        detachManager(player);
+        var overlay = new PlayerPluginSettingsOverlay(player);
+        player.addUIElement(overlay, UITarget.Modal);
+        player.setAttribute("tools.ui.overlay", overlay);
+    }
+
+    public static void detachManager(Player player) {
+        // A connected player can retain an overlay from the previous class loader.
+        Object previous = player.getAttribute("tools.ui.overlay");
+        player.deleteAttribute("tools.ui.overlay");
+        if (previous instanceof UIElement element) player.removeUIElement(element);
+    }
+
     public void close() {
+        if (uiPlayer.getAttribute("tools.ui.overlay") != this) return;
         uiPlayer.removeUIElement(this);
         uiPlayer.closeAllActiveUIWindows();
         uiPlayer.deleteAttribute("tools.ui.overlay");

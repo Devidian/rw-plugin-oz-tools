@@ -56,7 +56,6 @@ import net.risingworld.api.events.player.PlayerDisconnectEvent;
 import net.risingworld.api.events.player.PlayerSpawnEvent;
 import net.risingworld.api.events.player.ui.PlayerToggleInventoryEvent;
 import net.risingworld.api.events.player.ui.PlayerUITextFieldChangeEvent;
-import net.risingworld.api.ui.UITarget;
 import net.risingworld.api.objects.Player;
 
 /**
@@ -82,6 +81,7 @@ class OZToolsRuntime extends Plugin {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
                 InventoryOverlayPanel.removeMenu(player);
+                PlayerPluginSettingsOverlay.detachManager(player);
                 InventorySidebar.hide(player);
                 ItemInspectorPanel.clear(player);
                 player.hideInventory();
@@ -335,6 +335,7 @@ class OZToolsRuntime extends Plugin {
                 if (player != null && player.isConnected()) {
                     InventoryOverlayPanel.remove(player);
                     InventoryOverlayPanel.removeMenu(player);
+                    PlayerPluginSettingsOverlay.detachManager(player);
                     InventorySidebar.hide(player);
                     ItemInspectorPanel.clear(player);
                     player.hideInventory();
@@ -358,6 +359,7 @@ class OZToolsRuntime extends Plugin {
             if (player != null && player.isConnected()) {
                 InventoryOverlayPanel.remove(player);
                 InventoryOverlayPanel.removeMenu(player);
+                PlayerPluginSettingsOverlay.detachManager(player);
                 InventorySidebar.hide(player);
                 ItemInspectorPanel.clear(player);
                 InventorySidebar.clear(player);
@@ -508,14 +510,7 @@ class OZToolsRuntime extends Plugin {
                 PluginMenuManager.showMainMenu(player);
                 break;
             case "config":
-                PlayerPluginSettingsOverlay overlay = (PlayerPluginSettingsOverlay) player
-                        .getAttribute("tools.ui.overlay");
-                if (overlay != null) {
-                    player.deleteAttribute("tools.ui.overlay");
-                }
-                overlay = new PlayerPluginSettingsOverlay(player);
-                player.addUIElement(overlay, UITarget.Modal);
-                player.setAttribute("tools.ui.overlay", overlay);
+                PlayerPluginSettingsOverlay.openManager(player);
                 break;
             case "privacy":
                 if (commandArgs.length == 2) {

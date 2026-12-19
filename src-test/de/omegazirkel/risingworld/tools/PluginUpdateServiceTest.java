@@ -22,6 +22,18 @@ import com.google.gson.JsonParser;
 
 public class PluginUpdateServiceTest {
     @Test
+    public void reloadUsesRunningVersionAndKeepsReleaseMetadata() {
+        var old = new PluginUpdateService.Result("1.0", "1.1", "url", "notes",
+                PluginUpdateService.State.UPDATE_AVAILABLE, 123L);
+        var current = PluginUpdateService.reconcileInstalled(old, "1.1");
+        assertEquals(new PluginUpdateService.Result("1.1", "1.1", "url", "notes",
+                PluginUpdateService.State.CURRENT, 123L), current);
+        assertEquals(old, PluginUpdateService.reconcileInstalled(current, "1.0"));
+        assertEquals(old, PluginUpdateService.reconcileInstalled(old, null));
+        assertEquals(old, PluginUpdateService.reconcileInstalled(old, "9999999999999999"));
+    }
+
+    @Test
     public void blocksOnlyWindowsUpdatesAndAllowsFreshInstallations() {
         assertFalse(PluginUpdateService.isInstallationSupported("Windows 11", true));
         assertFalse(PluginUpdateService.isInstallationSupported("Windows Server 2022", true));
@@ -205,7 +217,14 @@ public class PluginUpdateServiceTest {
         Files.writeString(replacement.resolve("i18n/de.json"), "new translation");
         Files.writeString(installed.resolve("readme.txt"), "do-not-copy");
 
+        Files.createDirectories(installed.resolve("lib"));
+        Files.createDirectories(replacement.resolve("lib"));
+        Files.writeString(installed.resolve("lib/httpcore5-5.4.jar"), "old");
+        Files.writeString(replacement.resolve("lib/httpcore5-5.5.1.jar"), "new");
+        Files.createFile(replacement.resolve("OZTools.jar"));
         PluginUpdateService.preserveLocalFiles(installed, replacement);
+        assertFalse(Files.exists(replacement.resolve("lib/httpcore5-5.4.jar")));
+        assertEquals("new", Files.readString(replacement.resolve("lib/httpcore5-5.5.1.jar")));
 
         assertEquals("{\"configured\":true}", Files.readString(replacement.resolve("settings.world.json")));
         assertEquals("database", Files.readString(replacement.resolve("players.db")));

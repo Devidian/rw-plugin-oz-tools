@@ -24,6 +24,7 @@ public class InventoryShortcutLayoutTest {
             int width = height * 16 / 9;
             for (boolean labels : new boolean[]{false, true}) {
                 assertEquals(0, InventoryShortcutLayout.measure(0, labels, width, height).rows());
+                assertTrue(InventoryShortcutLayout.measure(1, labels, width, height, true).above());
                 assertFalse(InventoryShortcutLayout.measure(1, labels, width, height).above());
                 assertFalse(InventoryShortcutLayout.measure(12, labels, width, height).above());
                 assertEquals(labels, InventoryShortcutLayout.measure(14, labels, width, height).above());

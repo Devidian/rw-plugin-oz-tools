@@ -74,12 +74,31 @@ public final class PluginUpdateService implements AutoCloseable {
                     + bundledCatalogError);
         }
         this.store = new PluginUpdateStore(connection);
-        this.results = Collections.unmodifiableMap(store.load());
+        var cached = store.load();
+        for (Plugin plugin : tools.getAllPlugins()) {
+            cached.computeIfPresent(plugin.getDescription("name"),
+                    (name, result) -> reconcileInstalled(result, plugin.getDescription("version")));
+        }
+        this.results = Collections.unmodifiableMap(cached);
         try {
             catalog = startupCatalog(store, bundledDocument(), message -> OZTools.logger().warn(message));
         } catch (IOException ex) {
             OZTools.logger().warn("Ignoring invalid plugin catalogue cache: " + ex.getMessage());
         }
+    }
+
+    static Result reconcileInstalled(Result cached, String version) {
+        if (version == null || version.isBlank() || cached.latestVersion().isBlank()
+                || cached.state() == State.ERROR || cached.state() == State.UNKNOWN) return cached;
+        State state;
+        try {
+            state = compare(cached.latestVersion(), version) > 0 ? State.UPDATE_AVAILABLE : State.CURRENT;
+        } catch (NumberFormatException invalidComponent) {
+            // A third-party version must never prevent Tools from starting.
+            return cached;
+        }
+        return new Result(version, cached.latestVersion(), cached.releaseUrl(), cached.releaseNotes(),
+                state, cached.checkedAtEpochMillis());
     }
 
     public Map<String, Result> results() { return results; }
@@ -334,9 +353,13 @@ public final class PluginUpdateService implements AutoCloseable {
 
     private static void preserveLocalFiles(Path installedPlugin, Path replacementPlugin, List<Path> entries)
             throws IOException {
+        boolean toolsPackage = Files.isRegularFile(replacementPlugin.resolve("OZTools.jar"));
         for (Path file : entries) {
             if (!Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) continue;
             Path relative = installedPlugin.relativize(file);
+            // The release owns lib/*.jar. Mixing dependency versions can abort plugin loading.
+            if (toolsPackage && relative.getNameCount() == 2 && relative.startsWith("lib")
+                    && relative.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".jar")) continue;
             Path destination = replacementPlugin.resolve(relative);
             if (!isPersistentPluginFile(relative) && Files.exists(destination)) continue;
             Files.createDirectories(destination.getParent());

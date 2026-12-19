@@ -6,6 +6,7 @@ import net.risingworld.api.objects.Player;
 
 public final class ToolsPlayerPreferences {
     public static final String SHOW_INVENTORY_SHORTCUT_LABELS = "oztools.inventoryShortcutLabels.visible";
+    private static final String ALWAYS_ABOVE_INVENTORY = "oztools.inventoryShortcuts.alwaysAbove";
     public static final String SHOW_INVENTORY_SHORTCUTS = "oztools.inventoryShortcuts.visible";
     public static final String QUICK_MENU_SCALE = "oztools.quickMenu.scale";
     public static final String ICON_STYLE = "oztools.iconStyle";
@@ -125,6 +126,25 @@ public final class ToolsPlayerPreferences {
         PlayerSettings settings = de.omegazirkel.risingworld.OZTools.playerSettings();
         if (player != null && settings != null) {
             settings.setBoolean(player.getDbID(), SHOW_INVENTORY_SHORTCUTS, value);
+        }
+    }
+
+    public static boolean alwaysAboveInventory(Player player) {
+        PlayerSettings settings = de.omegazirkel.risingworld.OZTools.playerSettings();
+        if (player == null || settings == null) return false;
+        try {
+            return settings.getBoolean(player.getDbID(), ALWAYS_ABOVE_INVENTORY).orElse(false);
+        } catch (RuntimeException ex) {
+            de.omegazirkel.risingworld.OZTools.logger()
+                    .warn("Failed to read inventory shortcut position preference: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    public static void setAlwaysAboveInventory(Player player, boolean value) {
+        PlayerSettings settings = de.omegazirkel.risingworld.OZTools.playerSettings();
+        if (player != null && settings != null) {
+            settings.setBoolean(player.getDbID(), ALWAYS_ABOVE_INVENTORY, value);
         }
     }
 

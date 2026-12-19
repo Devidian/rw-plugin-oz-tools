@@ -326,6 +326,9 @@
         },
         "inventory": {
           "labels": "Labels unter Inventar-Shortcut-Icons anzeigen",
+          "above": "Shortcuts oben",
+          "auto": "Bei Bedarf",
+          "always": "Immer",
           "shortcuts": "Plugin-Shortcuts im Inventar anzeigen"
         },
         "language": "Sprache",

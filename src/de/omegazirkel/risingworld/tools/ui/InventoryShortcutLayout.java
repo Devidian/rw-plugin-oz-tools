@@ -11,6 +11,10 @@ record InventoryShortcutLayout(boolean above, int rows, int rowHeight, boolean s
     static final int LABEL_HEIGHT = 14;
 
     static InventoryShortcutLayout measure(int count, boolean labels, int width, int height) {
+        return measure(count, labels, width, height, false);
+    }
+
+    static InventoryShortcutLayout measure(int count, boolean labels, int width, int height, boolean alwaysAbove) {
         // The reference capture maps 1440 screen pixels to 1080 UI units.
         int uiHeight = height > 0 ? Math.min(height, 1080) : 720;
         double uiWidth = width > 0 && height > 0 ? (double) width * uiHeight / height : 0;
@@ -19,7 +23,7 @@ record InventoryShortcutLayout(boolean above, int rows, int rowHeight, boolean s
         int columns = Math.max(1, (int) (uiWidth * WIDTH_PERCENT / 100 / cellWidth));
         int rows = (count + columns - 1) / columns;
         // Reserve the bottom 8% for the hotbar and leave a margin at each edge.
-        boolean above = count >= 15 || rows > 1 || cellHeight + 2 * MARGIN > uiHeight * .096;
+        boolean above = alwaysAbove || count >= 15 || rows > 1 || cellHeight + 2 * MARGIN > uiHeight * .096;
         return new InventoryShortcutLayout(above, rows, cellHeight, rows * cellHeight + 2 * MARGIN > uiHeight * .176);
     }
 }

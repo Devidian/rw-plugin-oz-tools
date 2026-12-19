@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Reopen Plugin Manager safely after a reload and compare cached releases with loaded plugin versions.
+- Replace OZ Tools lib/*.jar dependencies as a set during updates to prevent mixed versions.
+- Center the lower inventory shortcuts and add an option to always show them above the inventory.
+
 ## [0.39.0] - 2026-12-19
 
 - Attach the shared inventory sidebar only while inventory is open and detach it before reordering panels to prevent duplicate Wallet displays.

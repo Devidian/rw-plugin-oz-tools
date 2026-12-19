@@ -56,6 +56,15 @@ public class ToolsPlayerPluginSettingsPanel extends BasePlayerPluginSettingsPane
             redrawContent();
         }));
         flexWrapper.addChild(shortcuts);
+        OZUIElement position = defaultSettingsContainer();
+        position.addChild(defaultSettingsLabel(t().get("tc.tools.setting.inventory.above", uiPlayer)));
+        boolean alwaysAbove = ToolsPlayerPreferences.alwaysAboveInventory(uiPlayer);
+        position.addChild(switchButtons(uiPlayer, alwaysAbove, event -> {
+            ToolsPlayerPreferences.setAlwaysAboveInventory(uiPlayer, !alwaysAbove);
+            InventoryOverlayPanel.refreshAllVisible();
+            redrawContent();
+        }, t().get("tc.tools.setting.inventory.auto", uiPlayer), t().get("tc.tools.setting.inventory.always", uiPlayer)));
+        flexWrapper.addChild(position);
         flexWrapper.addChild(createPluginPageSizeSettings());
         if (uiPlayer.isAdmin()) {
             OZUIElement inspector = defaultSettingsContainer();
