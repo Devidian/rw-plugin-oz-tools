@@ -385,6 +385,10 @@ Tools registers these shared icon keys by default:
 
 ## Inventory overlay buttons
 
+On the game thread, call `InventorySidebar.register(player, id, order, panel)` with a unique ID and a fresh panel. The transparent inventory column sorts by order then ID (Inspector 100, Wallet 200, Merger 300). The panel owns its pixel height. Call `updateStyle()` after resizing and `InventorySidebar.unregister(player, panel)` on hide or teardown. Native flex layout closes gaps. The SDK exposes the inventory layer only, so the column uses the former Wallet position plus an 8 px gap. Exact alignment with the native container depends on client scaling.
+
+Use `new ItemSlot(width, height)` independently. `showItem(item, language)` shows a localized tooltip. Use `showItemWithTooltip(item, text)` or `showCustom(texture, label, text)` for custom text, null to disable it, and `clear()` to reset. Enable click or drop explicitly and validate events in the consumer.
+
 Plugins can register compact inventory entrypoints with
 `PluginMenuManager.registerPluginMenu(MenuItem)` or its scoped equivalent.
 The inventory and `/ozt open` share the shortcut panel. Players can hide shortcut

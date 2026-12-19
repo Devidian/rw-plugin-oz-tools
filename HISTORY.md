@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added InventorySidebar and ItemSlot. The Inspector uses both and keeps its native handle checks.
+
 ## [0.38.2] - 2026-12-19
 
 - Zone icons now stack to the left of the Land Claim HUD with Land Claim 0.26.1. Older HUDs keep the horizontal layout.

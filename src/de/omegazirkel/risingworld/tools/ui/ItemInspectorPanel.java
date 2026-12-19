@@ -16,10 +16,7 @@ import net.risingworld.api.ui.UITextField;
 import net.risingworld.api.ui.UITarget;
 import net.risingworld.api.ui.style.Font;
 import net.risingworld.api.ui.style.Pivot;
-import net.risingworld.api.ui.style.ScaleMode;
-import net.risingworld.api.ui.style.StyleKeyword;
 import net.risingworld.api.ui.style.TextAnchor;
-import net.risingworld.api.ui.style.Unit;
 
 /** A native inventory drop notification only selects the item. The result is a detached snapshot. */
 public final class ItemInspectorPanel extends OZUIElement {
@@ -28,7 +25,7 @@ public final class ItemInspectorPanel extends OZUIElement {
     private static final String RESULT = "tools.inspector.result";
 
     private final Player owner;
-    private final UIElement dropSlot;
+    private final ItemSlot dropSlot;
     private final UILabel selectionLabel;
     private final AdvancedButton inspect;
     private Item selected;
@@ -67,41 +64,36 @@ public final class ItemInspectorPanel extends OZUIElement {
         if (isInventoryOpen(player)) {
             ItemInspectorPanel panel = new ItemInspectorPanel(player);
             player.setAttribute(PANEL, panel);
-            player.addUIElement(panel, UITarget.Inventory);
+            InventorySidebar.register(player, PANEL, 100, panel);
         }
     }
 
     private static void remove(Player player, String attribute) {
         Object previous = player.getAttribute(attribute);
         player.deleteAttribute(attribute);
-        if (previous instanceof ItemInspectorPanel inspector) inspector.selected = null;
+        if (previous instanceof ItemInspectorPanel inspector) {
+            inspector.selected = null;
+            InventorySidebar.unregister(player, inspector);
+            return;
+        }
         if (previous instanceof UIElement element && player.isConnected()) player.removeUIElement(element);
     }
 
     private ItemInspectorPanel(Player player) {
         owner = player;
-        // Match the optional WalletCurrencyHud's inventory column.
-        setPivot(Pivot.LowerLeft);
-        setPosition(78, 20.5f, true);
-        style.marginTop.set(-8, Unit.Pixel);
         setSize(280, 68, false);
         setBorder(1);
         setBorderColor(UITheme.color("panel.border", 0xF2BF4099));
         UITheme.applyBackground(this, "panel.background", 0x000000DB);
-        dropSlot = new UIElement() {
+        dropSlot = new ItemSlot(55, 55) {
             @Override public void onDropItem(PlayerUIElementDropItemEvent event) {
                 if (mayUse(event.getPlayer())) select(event);
             }
         };
         dropSlot.setPivot(Pivot.UpperLeft);
         dropSlot.setPosition(6, 6, false);
-        dropSlot.setSize(55, 55, false);
         dropSlot.setDroppable(true);
         dropSlot.setTextTooltip(text("drop"));
-        dropSlot.setBorder(1);
-        dropSlot.setBorderColor(UITheme.color("container.border", 0xF2BF407A));
-        dropSlot.setBackgroundColor(UITheme.color("input.background", 0x10100EE8));
-        dropSlot.style.backgroundImageScaleMode.set(ScaleMode.ScaleToFit);
         addChild(dropSlot);
         selectionLabel = new UILabel(text("drop"));
         selectionLabel.setPivot(Pivot.UpperLeft);
@@ -138,9 +130,9 @@ public final class ItemInspectorPanel extends OZUIElement {
             clearSelection();
             return;
         }
-        dropSlot.style.backgroundImage.set(ItemInspection.icon(current));
-        dropSlot.updateStyle();
-        selectionLabel.setText(current.getLocalizedName(OZTools.getPlayerLanguage(owner)));
+        String language = OZTools.getPlayerLanguage(owner);
+        dropSlot.showItem(current, language);
+        selectionLabel.setText(current.getLocalizedName(language));
         enableInspect(true);
     }
 
@@ -156,8 +148,8 @@ public final class ItemInspectorPanel extends OZUIElement {
     private void clearSelection() {
         selected = null;
         slotType = null;
-        dropSlot.style.backgroundImage.set(StyleKeyword.None);
-        dropSlot.updateStyle();
+        dropSlot.clear();
+        dropSlot.setTextTooltip(text("drop"));
         selectionLabel.setText(text("stale"));
         enableInspect(false);
     }

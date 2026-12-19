@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [ ] Verify inventory sidebar alignment, visibility and interaction after reload in game.
+
 - [x] Development player accepted fixed zone HUD placement and the left indicator column on 2026-12-19.
 
 - [x] Clarify chat permissions and update the shared HTTP, Jackson and Log4j libraries.

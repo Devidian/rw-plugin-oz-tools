@@ -35,6 +35,7 @@ import de.omegazirkel.risingworld.tools.settings.PlayerPluginAdminSettings;
 import de.omegazirkel.risingworld.tools.ui.AdminPluginSettingsPanel;
 import de.omegazirkel.risingworld.tools.ui.AssetManager;
 import de.omegazirkel.risingworld.tools.ui.InventoryOverlayPanel;
+import de.omegazirkel.risingworld.tools.ui.InventorySidebar;
 import de.omegazirkel.risingworld.tools.ui.ItemInspectorPanel;
 import de.omegazirkel.risingworld.tools.ui.PlayerPluginSettingsOverlay;
 import de.omegazirkel.risingworld.tools.ui.PluginInfoStatusProviders;
@@ -356,6 +357,7 @@ class OZToolsRuntime extends Plugin {
                 InventoryOverlayPanel.remove(player);
                 InventoryOverlayPanel.removeMenu(player);
                 ItemInspectorPanel.clear(player);
+                InventorySidebar.clear(player);
                 player.hideInventory();
                 player.closeAllActiveUIWindows();
             }
@@ -452,6 +454,7 @@ class OZToolsRuntime extends Plugin {
 
     public void onPlayerDisconnect(PlayerDisconnectEvent event) {
         ItemInspectorPanel.clear(event.getPlayer());
+        InventorySidebar.clear(event.getPlayer());
         if (event.getPlayer() != null) event.getPlayer().deleteAttribute("tools.privacy.loginNoticeShown");
     }
 

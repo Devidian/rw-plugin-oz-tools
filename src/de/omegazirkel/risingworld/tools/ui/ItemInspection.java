@@ -6,7 +6,6 @@ import java.util.function.Function;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-import net.risingworld.api.assets.TextureAsset;
 import net.risingworld.api.objects.Inventory.SlotType;
 import net.risingworld.api.objects.Item;
 
@@ -53,17 +52,6 @@ final class ItemInspection {
             data.addProperty("total", blueprint.getBlueprintTotalElementCount());
         }
         return data;
-    }
-
-    static TextureAsset icon(Item item) {
-        int variant = item.getVariant();
-        if (item instanceof Item.ConstructionItem construction && construction.getConstructionDefinition() != null)
-            return construction.getConstructionDefinition().getIcon(variant);
-        if (item instanceof Item.ObjectItem object && object.getObjectDefinition() != null)
-            return object.getObjectDefinition().getIcon(variant);
-        if (item instanceof Item.ClothingItem clothing && clothing.getClothingDefinition() != null)
-            return clothing.getClothingDefinition().getIcon(variant);
-        return item.getDefinition() == null ? null : item.getDefinition().getIcon(variant);
     }
 
     static String describe(JsonObject snapshot, Function<String, String> translate) {

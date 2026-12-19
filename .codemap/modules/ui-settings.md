@@ -7,6 +7,8 @@ Reusable overlays, player settings and privacy UI. Shared settings and UI contra
 
 ## Source and tests
 
+- [InventorySidebar](../../src/de/omegazirkel/risingworld/tools/ui/InventorySidebar.java) orders per-player panels by priority and ID under UITarget.Inventory. [ItemSlot](../../src/de/omegazirkel/risingworld/tools/ui/ItemSlot.java) renders icons, counts and tooltips independently. [Inspector](../../src/de/omegazirkel/risingworld/tools/ui/ItemInspectorPanel.java) owns selection and validation.
+
 - [SharedIndicatorPanel](../../src/de/omegazirkel/risingworld/tools/ui/SharedIndicatorPanel.java) routes zone icons to the optional player UIElement attribute `tools.ui.zoneIndicatorColumn` or the legacy horizontal `tools.ui.zoneIndicatorHost`. [Routing test](../../src-test/de/omegazirkel/risingworld/tools/ui/ZoneIndicatorTest.java).
 
 - [`UITheme`](../../src/de/omegazirkel/risingworld/tools/ui/theme/UITheme.java) loads server-wide shared UI roles and optional local images, and lets persistent UI subscribe to palette changes. [Theme documentation](../../docs/ui-themes.md) describes discovery, fallback and reload behavior.
