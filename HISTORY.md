@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.41.0] - 2026-12-20
+
+- Add separate Server Gallery consent, player erasure integration and authenticated Manager routes. Include Server Gallery in the installer catalog.
+
 ## [0.40.0] - 2026-12-19
 
 - Reopen Plugin Manager safely after a reload and compare cached releases with loaded plugin versions.

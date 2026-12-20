@@ -1,1 +1,0 @@
-- Add independent Server Gallery publication consent and include installed world galleries in player erasure.
