@@ -243,13 +243,17 @@ public final class GameConnectorService implements WebSocketHandler {
 
     /** Applies the shared native-route credential contract before DTO parsing. */
     public boolean authorizeRoute(HttpRequestEvent event) {
+        return authorizeRoute(event, false);
+    }
+
+    public boolean authorizeRoute(HttpRequestEvent event, boolean requireCredential) {
         if (!settings.webAllowRoutes) {
             event.setResponseCode(404);
             event.setContentType("application/json; charset=utf-8");
             event.setResponseBody("{\"error\":\"not_found\"}");
             return false;
         }
-        if (settings.webAllowUnsecureRequests) return true;
+        if (!requireCredential && settings.webAllowUnsecureRequests) return true;
         String header = event.getHeader("Authorization");
         String prefix = "Bearer ";
         String candidate = header != null && header.startsWith(prefix) ? header.substring(prefix.length()) : "";

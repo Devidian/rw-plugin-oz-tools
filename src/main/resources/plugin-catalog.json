@@ -87,6 +87,11 @@
       "directory": "OZBosses"
     },
     {
+      "name": "OZ - Server Gallery",
+      "repository": "Devidian/rw-plugin-oz-server-gallery",
+      "directory": "OZServerGallery"
+    },
+    {
       "name": "OZ - Stargate",
       "repository": "Devidian/rw-plugin-oz-stargate",
       "directory": "OZStargate"

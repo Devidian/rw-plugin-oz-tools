@@ -31,3 +31,6 @@ Advanced Chat uses the [explicit connector readiness check](../../src/de/omegazi
 For game-origin messages, `AdvancedChatBridge.sendFromPlayer` supplies the live sender for synchronous language and group formatting. External senders use `sendToChannel`.
 
 [Colors.chatLine](../../src/de/omegazirkel/risingworld/tools/Colors.java) colors the header through the colon and renders a white body for game chat. [Regression tests](../../src-test/de/omegazirkel/risingworld/tools/ColorsTest.java) cover inline colors and additional colons.
+
+Server Gallery uses the independent GALLERY consent purpose and registers a world-local erasure handler with [PlayerErasureService](../../src/de/omegazirkel/risingworld/tools/privacy/PlayerErasureService.java).
+The [native access facade](../../src/de/omegazirkel/risingworld/OZToolsNativeWebAccess.java) provides authorizeManager for routes that always require a paired credential.

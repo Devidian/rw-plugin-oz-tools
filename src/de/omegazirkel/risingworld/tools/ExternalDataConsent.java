@@ -15,7 +15,7 @@ import net.risingworld.api.objects.Player;
 /** Server-local, purpose-specific player approval for external data transfers. */
 public final class ExternalDataConsent {
     public enum Purpose {
-        MANAGER("manager"), MAP("map"), DISCORD("discord"), STARGATE("stargate"), INTERCOM("intercom"), ADVANCED_CHAT("advancedChat");
+        MANAGER("manager"), MAP("map"), DISCORD("discord"), STARGATE("stargate"), INTERCOM("intercom"), ADVANCED_CHAT("advancedChat"), GALLERY("gallery");
 
         private final String key;
         Purpose(String key) { this.key = key; }

@@ -115,6 +115,15 @@ public final class PlayerErasureService implements AutoCloseable {
     }
 
     private List<String> requiredSteps() {
+        List<String> required = new ArrayList<>(stepsWithEvents());
+        if (steps.containsKey("server-gallery") || plugin.getPluginByName("OZ - Server Gallery") != null
+                || !Files.notExists(World.getWorldFolder().toPath().resolve("oz-server-gallery/gallery.sqlite"))) {
+            required.addFirst("server-gallery");
+        }
+        return required;
+    }
+
+    private List<String> stepsWithEvents() {
         if (!steps.containsKey(EVENTS_STEP) && plugin.getPluginByName(EVENTS_PLUGIN) == null) {
             Path plugins = Path.of(plugin.getPath()).toAbsolutePath().getParent();
             // A removed provider may still have its journal in the standard plugin directory.

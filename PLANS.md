@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [ ] Verify Gallery consent withdrawal and erasure with a Development player.
+
 - [x] Player accepted the Plugin Manager and shortcut changes on Development on 2026-12-19.
 
 - [x] Development player accepted the inventory sidebar, shortcut layout and labels, Manager bounds, zone icon placement and Wallet reload fix on 2026-12-19.

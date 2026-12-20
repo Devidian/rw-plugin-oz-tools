@@ -12,6 +12,11 @@ public final class OZToolsNativeWebAccess {
     }
 
     public static boolean authorize(HttpRequestEvent event) {
-        return OZToolsRuntime.authorizeNativeWebRequest(event);
+        return OZToolsRuntime.authorizeNativeWebRequest(event, false);
+    }
+
+    /** Require the paired Manager even when other routes allow anonymous access. */
+    public static boolean authorizeManager(HttpRequestEvent event) {
+        return OZToolsRuntime.authorizeNativeWebRequest(event, true);
     }
 }

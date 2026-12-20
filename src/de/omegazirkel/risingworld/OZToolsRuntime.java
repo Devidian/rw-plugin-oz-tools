@@ -620,10 +620,10 @@ class OZToolsRuntime extends Plugin {
                 && runtime.gameConnectorService.publishFeatureEvent(eventName, data);
     }
 
-    static boolean authorizeNativeWebRequest(HttpRequestEvent event) {
+    static boolean authorizeNativeWebRequest(HttpRequestEvent event, boolean requireCredential) {
         OZToolsRuntime runtime = activeTools;
         if (runtime != null && runtime.gameConnectorService != null) {
-            return runtime.gameConnectorService.authorizeRoute(event);
+            return runtime.gameConnectorService.authorizeRoute(event, requireCredential);
         }
         if (event != null) {
             event.setResponseCode(401);
