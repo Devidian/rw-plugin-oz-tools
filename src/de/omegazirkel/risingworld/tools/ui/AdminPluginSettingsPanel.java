@@ -2,6 +2,7 @@ package de.omegazirkel.risingworld.tools.ui;
 
 import de.omegazirkel.risingworld.tools.ui.theme.UITheme;
 import java.util.HashSet;
+import de.omegazirkel.risingworld.tools.bridge.MapLayerSettings;
 import java.util.List;
 import java.util.Set;
 
@@ -136,11 +137,14 @@ public class AdminPluginSettingsPanel extends OZUIElement {
     private void redrawRows() {
         flexWrapper.removeAllChilds();
         List<AdminSettingsEntry> entries = adminSettings.getProvider().entries();
-        if (entries == null || entries.isEmpty()) {
+        List<AdminSettingsEntry> layers = MapLayerSettings.entries(adminSettings.pluginLabel, uiPlayer,
+                t().get("tc.mapLayers.title", uiPlayer), t().get("tc.mapLayers.description", uiPlayer));
+        if (entries == null) entries = List.of();
+        if (entries.isEmpty() && layers.isEmpty()) {
             flexWrapper.addChild(messageLabel(t().get("tc.plugin.settings.empty", uiPlayer)));
             return;
         }
-        for (AdminSettingsEntry entry : entries) {
+        for (AdminSettingsEntry entry : java.util.stream.Stream.concat(entries.stream(), layers.stream()).toList()) {
             flexWrapper.addChild(entry.isGroup() ? groupRow(entry) : row(entry));
         }
     }
@@ -379,8 +383,9 @@ public class AdminPluginSettingsPanel extends OZUIElement {
         boolean currentValue = Boolean.parseBoolean(entry.getValue());
         SwitchButton toggle = new SwitchButton(currentValue, t().get("tc.ui.btn.off", uiPlayer),
                 t().get("tc.ui.btn.on", uiPlayer), newValue -> {
+            if (!uiPlayer.isAdmin()) return;
             if (entry.write(Boolean.toString(newValue))) {
-                adminSettings.reload();
+                if (!MapLayerSettings.isLayerEntry(entry)) adminSettings.reload();
                 uiPlayer.sendTextMessage(t().get("tc.plugin.settings.saved", uiPlayer)
                         .replace("PH_SETTING_KEY", entry.getKey()));
             } else {
@@ -537,6 +542,7 @@ public class AdminPluginSettingsPanel extends OZUIElement {
     }
 
     private String settingText(AdminSettingsEntry entry, String suffix, String fallback) {
+        if (MapLayerSettings.isLayerEntry(entry) || "registeredMapLayers".equals(entry.getKey())) return fallback;
         String canonicalKey = "tc.setting." + canonicalSettingKey(entry.getKey()) + "." + suffix.toLowerCase();
         String canonicalText = pluginText(canonicalKey);
         if (!canonicalKey.equals(canonicalText)) {

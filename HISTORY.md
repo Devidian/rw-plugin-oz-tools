@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Add per-world switches for registered map layers to each provider’s admin panel.
+- Skip temporary rsync staging directories during plugin change monitoring.
+- Support optional map layers with viewer-specific data and registration handles.
+
+- Include installed OZ Map and retained exploration data in player erasure.
 
 ## [0.41.0] - 2026-12-20
 

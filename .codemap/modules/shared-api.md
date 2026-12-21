@@ -6,6 +6,7 @@
 Shared runtime facade, logging, i18n, GameConnector and optional plugin bridges. Sibling plugins consume this API. OZTools exposes GameConnector event publication and closeable request handler registration. Authenticated requests dispatch to the game thread. The item, NPC and clothing export includes exact build, payload version and a category fingerprint. Verify event producers, backend consumers and consent before changing contracts.
 
 ## Source and tests
+- [MapLayers](../../src/de/omegazirkel/risingworld/tools/bridge/MapLayers.java) owns optional viewer-specific layer descriptors, identity-scoped registrations and invalidation. [Tests](../../src-test/de/omegazirkel/risingworld/tools/bridge/MapLayersTest.java) and [provider guide](../../docs/map-layers.md).
 
 - [AdvancedChatBridge](../../src/de/omegazirkel/risingworld/tools/bridge/AdvancedChatBridge.java) coordinates optional routing and lifetime by plugin instance. [Tests](../../src-test/de/omegazirkel/risingworld/tools/bridge/AdvancedChatBridgeTest.java) cover conflict, removal and invalid prefix handling.
 
@@ -31,6 +32,8 @@ Advanced Chat uses the [explicit connector readiness check](../../src/de/omegazi
 For game-origin messages, `AdvancedChatBridge.sendFromPlayer` supplies the live sender for synchronous language and group formatting. External senders use `sendToChannel`.
 
 [Colors.chatLine](../../src/de/omegazirkel/risingworld/tools/Colors.java) colors the header through the colon and renders a white body for game chat. [Regression tests](../../src-test/de/omegazirkel/risingworld/tools/ColorsTest.java) cover inline colors and additional colons.
+
+OZ Map registers the world-local map step. The erasure service requires this step while the plugin or exploration directory exists.
 
 Server Gallery uses the independent GALLERY consent purpose and registers a world-local erasure handler with [PlayerErasureService](../../src/de/omegazirkel/risingworld/tools/privacy/PlayerErasureService.java).
 The [native access facade](../../src/de/omegazirkel/risingworld/OZToolsNativeWebAccess.java) provides authorizeManager for routes that always require a paired credential.

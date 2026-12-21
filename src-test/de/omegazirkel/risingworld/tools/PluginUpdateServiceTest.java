@@ -290,6 +290,9 @@ public class PluginUpdateServiceTest {
 
     @Test
     public void excludesTemporaryUpdateDirectoriesFromWatching() {
+        assertTrue(PluginFileWatcher.isTransientUpdatePath(Path.of("Plugins/OZMap/.~tmp~")));
+        assertTrue(PluginFileWatcher.isTransientUpdatePath(Path.of("Plugins/OZMap/.~tmp~/OZMap.jar")));
+        assertFalse(PluginFileWatcher.isTransientUpdatePath(Path.of("Plugins/OZMap/OZMap.jar")));
         assertTrue(PluginFileWatcher.isTransientUpdatePath(Path.of("Plugins/.oz-update-123/content/OZGPS")));
         assertTrue(PluginFileWatcher.isTransientUpdatePath(Path.of("Plugins/OZGPS.oz-backup/settings.world.json")));
         assertTrue(PluginFileWatcher.isTransientUpdatePath(Path.of("Plugins/.oz-uninstalled/OZGPS-1/OZGPS.jar")));

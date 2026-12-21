@@ -7,6 +7,8 @@ Reusable overlays, player settings and privacy UI. Shared settings and UI contra
 
 ## Source and tests
 
+- [MapLayerSettings](../../src/de/omegazirkel/risingworld/tools/bridge/MapLayerSettings.java) provides per-owner map switches and invalidation for the [admin panel](../../src/de/omegazirkel/risingworld/tools/ui/AdminPluginSettingsPanel.java).
+
 - [InventorySidebar](../../src/de/omegazirkel/risingworld/tools/ui/InventorySidebar.java) retains per-player registrations across closes and mounts one ordered root under UITarget.Inventory only while open. [ItemSlot](../../src/de/omegazirkel/risingworld/tools/ui/ItemSlot.java) renders icons, counts and tooltips independently. [Inspector](../../src/de/omegazirkel/risingworld/tools/ui/ItemInspectorPanel.java) owns selection and validation.
 
 - [SharedIndicatorPanel](../../src/de/omegazirkel/risingworld/tools/ui/SharedIndicatorPanel.java) routes zone icons to the optional player UIElement attribute `tools.ui.zoneIndicatorColumn` or the legacy horizontal `tools.ui.zoneIndicatorHost`. Without a host, zones stay at the lower left and never enter the upper notification panel. [Routing test](../../src-test/de/omegazirkel/risingworld/tools/ui/ZoneIndicatorTest.java).

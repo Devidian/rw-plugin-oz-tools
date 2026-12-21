@@ -1,0 +1,4 @@
+- Require the OZ Map erasure step when installed or when local exploration data remains.
+- Control registered map layers in each provider’s settings. All switches default to on.
+- Add the shared MapLayers contract for optional map providers.
+- Ignore temporary rsync upload directories so staged plugin transfers do not stop the file watcher.

@@ -1,4 +1,6 @@
 {
+  "tc.mapLayers.title": "Registered map layers",
+  "tc.mapLayers.description": "Enabled layers are available to eligible players on the world map.",
   "tc": {
     "itemInspector": {
       "title": "Item Inspector",

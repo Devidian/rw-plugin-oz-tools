@@ -1,5 +1,7 @@
 # OZTools (Tools for other plugins)
 
+[Map layer API](docs/map-layers.md) supports optional viewer-specific map providers without a dependency on OZ Map.
+Admins can enable individual registered map layers in each provider plugin’s settings. All layers are available by default subject to player access.
 Requires Rising World 0.9.4.5. Batch updates verify and install Tools first. If that fails, the remaining plugins stay untouched. The installer remembers its catalog across restarts and lists Inventory Utils. Color selection, button styling and area boundaries have been corrected.
 
 Open **Privacy** in the plugin shortcut menu or run `/ozt privacy`. The overlay shows one tab per active external purpose. Players can review, grant, or withdraw permission in those tabs or in the external-data section of `/ozt config`. Admins can list declined decisions with `/ozt privacy PAGE` or open **Declined approvals** from the shortcut menu. A pending choice produces one native information dialog on login; a declined choice produces a native warning on each login. Declining never disconnects the player, even if an older world settings file still contains `privacy.rejectAction=kick`. The admin UI labels for WebSockets and plugin routes are localized in German and English.
@@ -17,6 +19,8 @@ Plugins can register their own versioned request handlers through
 Close the returned registration when the feature is disabled or unloaded.
 
 External-data purpose owners may register a decision listener through `ExternalDataConsent.registerDecisionListener`; registration returns a closeable for plugin shutdown. Callbacks run after the versioned decision is stored and can refresh connected external snapshots.
+
+OZ Map registers a world-local erasure handler. If its exploration directory remains after removal, restore the provider before erasing a player.
 
 Player self-erasure is reserved for an explicitly configured Development test character. It is disabled by default.
 

@@ -1,5 +1,9 @@
 # PLANS.md
 
+- [x] Per-provider layer switches in plugin administration. Accepted on Development.
+- [x] Add the [optional map layer contract](docs/map-layers.md) and registration lifecycle tests.
+- [ ] Verify map erasure with a designated test character.
+
 - [ ] Verify Gallery consent withdrawal and erasure with a Development player.
 
 - [x] Player accepted the Plugin Manager and shortcut changes on Development on 2026-12-19.

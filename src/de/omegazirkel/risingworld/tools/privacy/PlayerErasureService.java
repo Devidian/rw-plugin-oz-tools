@@ -120,6 +120,10 @@ public final class PlayerErasureService implements AutoCloseable {
                 || !Files.notExists(World.getWorldFolder().toPath().resolve("oz-server-gallery/gallery.sqlite"))) {
             required.addFirst("server-gallery");
         }
+        if (steps.containsKey("map") || plugin.getPluginByName("OZ - Map") != null
+                || !Files.notExists(World.getWorldFolder().toPath().resolve("oz-map/exploration"))) {
+            required.addFirst("map");
+        }
         return required;
     }
 

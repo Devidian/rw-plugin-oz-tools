@@ -1,4 +1,6 @@
 {
+  "tc.mapLayers.title": "Registrierte Karten-Ebenen",
+  "tc.mapLayers.description": "Aktivierte Ebenen stehen berechtigten Spielern in der Weltkarte zur Auswahl.",
   "tc": {
     "itemInspector": {
       "title": "Gegenstandsinspektor",

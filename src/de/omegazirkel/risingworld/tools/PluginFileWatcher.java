@@ -153,6 +153,8 @@ public class PluginFileWatcher implements AutoCloseable {
         }
         // JSON settings are world-scoped (settings.<world>.json).
         else if (filename.startsWith("settings.") && filename.endsWith(".json")) {
+            dispatch(() -> de.omegazirkel.risingworld.tools.bridge.MapLayerSettings.settingsChanged(path),
+                    "mapLayerSettingsChanged");
             FileChangeListener listener = settingsListenerFor(path, settingsFiles, settingsDirectories);
 
             if (listener != null) {
@@ -193,7 +195,8 @@ public class PluginFileWatcher implements AutoCloseable {
         if (path == null) return false;
         for (Path segment : path) {
             String name = segment.toString().toLowerCase(Locale.ROOT);
-            if (name.startsWith(".oz-update-") || name.endsWith(".oz-backup") || name.equals(".oz-uninstalled")) return true;
+            if (name.equals(".~tmp~") || name.startsWith(".oz-update-")
+                    || name.endsWith(".oz-backup") || name.equals(".oz-uninstalled")) return true;
         }
         return false;
     }
