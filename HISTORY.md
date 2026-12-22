@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
-- Add per-world switches for registered map layers to each provider’s admin panel.
-- Skip temporary rsync staging directories during plugin change monitoring.
-- Support optional map layers with viewer-specific data and registration handles.
+## [0.42.0] - 2026-12-22
 
-- Include installed OZ Map and retained exploration data in player erasure.
+Install OZ Map from the plugin manager. Administrators can enable or disable each registered map layer in the settings of the plugin that provides it. All layers are available by default and respect viewer permissions.
+
+Player erasure includes saved exploration. Temporary rsync directories no longer interrupt plugin monitoring. Install Tools before updating map providers.
+
+Requires Rising World 0.9.4.5.
 
 ## [0.41.0] - 2026-12-20
 

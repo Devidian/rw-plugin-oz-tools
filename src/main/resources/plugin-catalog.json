@@ -17,6 +17,11 @@
       "directory": "OZWallet"
     },
     {
+      "name": "OZ - Map",
+      "repository": "Devidian/rw-plugin-oz-map",
+      "directory": "OZMap"
+    },
+    {
       "name": "OZ - Inventory Utils",
       "repository": "Devidian/rw-plugin-oz-inventory-utils",
       "directory": "OZInventoryUtils"
