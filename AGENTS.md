@@ -38,3 +38,25 @@ Does not own:
 ## CodeMap
 
 For unfamiliar modules and cross-repository impact, start at [the local CodeMap](.codemap/README.md) and use the [CodeMap skill](.agents/skills/codemap/SKILL.md). Verify relevant source and update and validate affected entries when indexed information changes.
+
+## Temporary resources — definition of done
+
+- Every agent owns its scratch files, processes and delegated work. Pass these
+  rules to every delegate. Use a private `mktemp -d` run under an absolute
+  `RW_TEMP_ROOT` (default `${XDG_CACHE_HOME:-$HOME/.cache}/risingworld/runs`)
+  outside Git or explicitly ignored. Record task, owner and state in RUN,
+  assign unique subdirectories and track shared users until the last exits.
+- Reuse safe persistent Maven, Yarn and npm caches. Serialize conflicting
+  installs or isolate divergent artifacts, SNAPSHOTs and clean verification.
+  Never routinely copy whole caches. Remove temporary stores after use.
+- At last use, including failure or cancellation, stop owned services and
+  remove disposable outputs. Use teardown where safe. Automate deletion only
+  inside verified owned scratch areas. Never sweep TMPDIR, shared caches,
+  active or foreign runs, or delete by age. Before removing clones or worktrees
+  verify delivery, dirty files, local-only history and other users. Preserve
+  needed work and branches. Use `git worktree remove`, never recursive deletion
+  of registered trees. Review stale registrations before pruning.
+- Verify delegates finished, cleanup and Git registrations before closing.
+  Report cleanup even if empty. List each required recovery item or blocker
+  with absolute path, task, owner, reason, approximate size and cleanup date
+  or trigger. Recheck at that point. Unresolved cleanup stays open.
