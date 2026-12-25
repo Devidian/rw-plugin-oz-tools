@@ -22,6 +22,11 @@
       "directory": "OZMap"
     },
     {
+      "name": "OZ - Map Renderer",
+      "repository": "Devidian/rw-plugin-oz-renderer",
+      "directory": "OZMapRenderer"
+    },
+    {
       "name": "OZ - Inventory Utils",
       "repository": "Devidian/rw-plugin-oz-inventory-utils",
       "directory": "OZInventoryUtils"

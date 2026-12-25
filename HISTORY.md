@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [0.43.0] - 2026-12-25
+
+- List OZ Map Renderer in the plugin manager.
 
 - Add the in-process map data bridge for the optional local renderer.
 
