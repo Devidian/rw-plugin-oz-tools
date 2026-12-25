@@ -749,3 +749,8 @@ produce a content-free `chat.prefix.unknown` audit event when Events is availabl
 `AdminSettingsType.COLOR` offers a native picker with an RGB swatch and editable
 `#RGB` or `#RRGGBB` text. Save commits the selection. Only settings with an
 empty default support clearing the color.
+
+## Local map data API
+
+OZ Map Renderer consumes the active world's native sources through
+[MapDataBridge](docs/map-data-bridge.md). Admin Utils supplies the provider.

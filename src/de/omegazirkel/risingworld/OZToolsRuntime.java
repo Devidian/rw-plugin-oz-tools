@@ -352,6 +352,7 @@ class OZToolsRuntime extends Plugin {
     public void onDisable() {
         de.omegazirkel.risingworld.tools.bridge.AdvancedChatBridge.clear();
         de.omegazirkel.risingworld.tools.bridge.MapLayers.clear();
+        de.omegazirkel.risingworld.tools.bridge.MapDataBridge.clear();
         activeTools = null;
         if (serverThreadDispatcher != null) {
             serverThreadDispatcher.close();

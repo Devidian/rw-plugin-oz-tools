@@ -6,6 +6,8 @@
 Shared runtime facade, logging, i18n, GameConnector and optional plugin bridges. Sibling plugins consume this API. OZTools exposes GameConnector event publication and closeable request handler registration. Authenticated requests dispatch to the game thread. The item, NPC and clothing export includes exact build, payload version and a category fingerprint. Verify event producers, backend consumers and consent before changing contracts.
 
 ## Source and tests
+- [MapDataBridge](../../src/de/omegazirkel/risingworld/tools/bridge/MapDataBridge.java) provides a single worker-side session for the active world. See the [map data contract](../../docs/map-data-bridge.md) and [lifecycle tests](../../src-test/de/omegazirkel/risingworld/tools/bridge/MapDataBridgeTest.java).
+
 - [MapLayers](../../src/de/omegazirkel/risingworld/tools/bridge/MapLayers.java) owns optional viewer-specific layer descriptors, identity-scoped registrations and invalidation. [Tests](../../src-test/de/omegazirkel/risingworld/tools/bridge/MapLayersTest.java) and [provider guide](../../docs/map-layers.md).
 
 - [AdvancedChatBridge](../../src/de/omegazirkel/risingworld/tools/bridge/AdvancedChatBridge.java) coordinates optional routing and lifetime by plugin instance. [Tests](../../src-test/de/omegazirkel/risingworld/tools/bridge/AdvancedChatBridgeTest.java) cover conflict, removal and invalid prefix handling.

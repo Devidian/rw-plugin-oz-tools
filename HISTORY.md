@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add the in-process map data bridge for the optional local renderer.
+
 ## [0.42.0] - 2026-12-22
 
 Install OZ Map from the plugin manager. Administrators can enable or disable each registered map layer in the settings of the plugin that provides it. All layers are available by default and respect viewer permissions.

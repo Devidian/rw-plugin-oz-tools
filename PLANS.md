@@ -60,3 +60,5 @@ Cached SQLite stores flush during shutdown. Scoped menu and settings registratio
 Validate panel removal and replacement with connected players before adopting the scoped registration API in feature plugins.
 
 - [x] Verify inventory hiding and embedded zone icons.
+
+Local renderer integration uses the [MapDataBridge contract](docs/map-data-bridge.md).
