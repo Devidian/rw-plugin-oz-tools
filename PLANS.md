@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [ ] Add scoped map setup and read-only worker tile contracts. Verify Development reload, privacy and migration before release.
+
 - [x] Per-provider layer switches in plugin administration. Accepted on Development.
 - [x] Add the [optional map layer contract](docs/map-layers.md) and registration lifecycle tests.
 - [ ] Verify map erasure with a designated test character.

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.44.0] - 2026-12-26
+
+- Add scoped map setup and read-only worker tile contracts.
+- Support confirmed server-wide web settings and versioned Manager map status.
+
 ## [0.43.0] - 2026-12-25
 
 - List OZ Map Renderer in the plugin manager.

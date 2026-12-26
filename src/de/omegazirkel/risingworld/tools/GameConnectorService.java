@@ -36,6 +36,19 @@ public final class GameConnectorService implements WebSocketHandler {
     private final Path credentialFile;
     private final Path credentialKeyFile;
     private final byte[] credentialEncryptionKey;
+    private volatile String nativeStatus = "pending";
+    private volatile String nativeOffer = "";
+    private final boolean webExposure;
+
+    public boolean pluginRoutesConfigured() { return webExposure; }
+    public String mapOffer() { return "external".equals(mapStatus()) ? nativeOffer : ""; }
+
+    public String mapStatus() {
+        if (!authenticated) return "offline";
+        if (!featureEvents.contains("nativeMap")) return "inactive";
+        return isFeatureReady("nativeMap") ? nativeStatus : "unsupported";
+    }
+
     private final Set<String> featureEvents = ConcurrentHashMap.newKeySet();
     private final Set<String> acceptedFeatureEvents = ConcurrentHashMap.newKeySet();
     private final ConcurrentHashMap<String, Set<Runnable>> featureReadyCallbacks = new ConcurrentHashMap<>();
@@ -55,6 +68,7 @@ public final class GameConnectorService implements WebSocketHandler {
 
     public GameConnectorService(OZTools plugin, PluginSettings settings, ServerThreadDispatcher dispatcher) {
         this.plugin = plugin;
+        this.webExposure = pluginWebExposureEnabled(plugin.getPath());
         this.settings = settings;
         this.dispatcher = dispatcher;
         this.requests = new GameConnectorRequests(dispatcher);
@@ -66,7 +80,7 @@ public final class GameConnectorService implements WebSocketHandler {
 
     public void start() {
         if (!settings.webUseWebsockets) return;
-        if (!pluginWebExposureEnabled(plugin.getPath())) {
+        if (!webExposure) {
             OZTools.logger().info("Game connector disabled: Server_WebserverExposePlugins is not enabled in server.properties");
             return;
         }
@@ -142,6 +156,16 @@ public final class GameConnectorService implements WebSocketHandler {
         try {
             JsonObject message = JsonParser.parseString(text).getAsJsonObject();
             String type = message.has("type") ? message.get("type").getAsString() : "";
+            if ("connector.nativeMap.status".equals(type) && isFeatureReady("nativeMap")
+                    && message.get("schemaVersion").getAsInt() == 1) {
+                String status = message.get("status").getAsString();
+                if (status.matches("available|external|rejected|unreachable")) {
+                    String offer = message.has("offer") ? message.get("offer").getAsString() : "";
+                    nativeOffer = offer.matches("[0-9a-f]{64}") ? offer : "";
+                    nativeStatus = status;
+                }
+                return;
+            }
             if ("connector.request".equals(type)) {
                 long epoch = connectionEpoch.get();
                 requests.receive(message, () -> canHandleRequests(epoch), frame -> sendResponse(epoch, frame));
@@ -167,6 +191,7 @@ public final class GameConnectorService implements WebSocketHandler {
                 return;
             }
             if ("connector.authenticated".equals(type) && settings.webUseWebsockets && endpoint != null) {
+                nativeStatus = "pending";
                 authenticated = true;
                 OZTools.logger().info("Game connector authenticated; negotiating features");
                 sendFeatures();
@@ -183,6 +208,8 @@ public final class GameConnectorService implements WebSocketHandler {
                     if (!event.isJsonPrimitive()) continue;
                     String eventName = event.getAsString();
                     if (!featureEvents.contains(eventName)) continue;
+                    if ("nativeMap".equals(eventName) && (!message.has("nativeMapVersion")
+                            || message.get("nativeMapVersion").getAsInt() != 1)) continue;
                     // Older Manager peers acknowledge unknown features. Require explicit support for audit data.
                     if (LIVE_EVENTS_FEATURE.equals(eventName)
                             && (!message.has("ozEventsLive") || !message.get("ozEventsLive").getAsBoolean())) continue;
@@ -301,6 +328,7 @@ public final class GameConnectorService implements WebSocketHandler {
                 if (callbacks.isEmpty()) {
                     featureReadyCallbacks.remove(eventName, callbacks);
                     featureEvents.remove(eventName);
+                    if ("nativeMap".equals(eventName)) nativeStatus = "pending";
                     acceptedFeatureEvents.remove(eventName);
                 }
             }
@@ -318,6 +346,7 @@ public final class GameConnectorService implements WebSocketHandler {
     public synchronized boolean publishFeatureEvent(String eventName, JsonElement data) {
         if (data == null || !isFeatureReady(eventName)) return false;
         JsonObject message = new JsonObject();
+        if ("nativeMap".equals(eventName)) nativeStatus = "pending";
         message.addProperty("type", "connector.event");
         message.addProperty("schemaVersion", 1);
         message.addProperty("event", eventName);

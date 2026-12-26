@@ -39,3 +39,7 @@ OZ Map registers the world-local map step. The erasure service requires this ste
 
 Server Gallery uses the independent GALLERY consent purpose and registers a world-local erasure handler with [PlayerErasureService](../../src/de/omegazirkel/risingworld/tools/privacy/PlayerErasureService.java).
 The [native access facade](../../src/de/omegazirkel/risingworld/OZToolsNativeWebAccess.java) provides authorizeManager for routes that always require a paired credential.
+
+[MapTileBridge](../../src/de/omegazirkel/risingworld/tools/bridge/MapTileBridge.java) binds reads to a provider generation. [MapSetupBridge](../../src/de/omegazirkel/risingworld/tools/bridge/MapSetupBridge.java) dispatches typed actions after an admin check. Its publishSample method accepts strings so relocated renderer Gson classes stay out of the Tools API. [Tests](../../src-test/de/omegazirkel/risingworld/tools/bridge/MapIntegrationTest.java) cover replacement and teardown.
+
+[GameConnectorService](../../src/de/omegazirkel/risingworld/tools/GameConnectorService.java) requires explicit nativeMapVersion 1 negotiation. Separate setup actions enable global routes or sockets after administrator confirmation.

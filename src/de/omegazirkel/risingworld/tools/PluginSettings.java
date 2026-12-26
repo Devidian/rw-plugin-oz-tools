@@ -129,7 +129,20 @@ public class PluginSettings {
 		}
 	}
 
-	public List<AdminSettingsEntry> adminSettingsEntries() {
+	public Path enableMapAccess(de.omegazirkel.risingworld.tools.bridge.MapSetupBridge.Action action) {
+        return enableMapAccess(settingsFile, action);
+    }
+
+    static Path enableMapAccess(Path settingsFile, de.omegazirkel.risingworld.tools.bridge.MapSetupBridge.Action action) {
+        String key = switch (action) {
+            case ROUTES -> "web.allowRoutes";
+            case CONNECTOR -> "web.useWebsockets";
+            default -> null;
+        };
+        return key != null && SettingsFileEditor.writeValue(settingsFile, key, "true") ? settingsFile : null;
+    }
+
+    public List<AdminSettingsEntry> adminSettingsEntries() {
 		return Arrays.asList(
 				AdminSettingsEntry.group("logging", "Logging"),
 				new AdminSettingsEntry("logLevel", "Log level", "Controls logging verbosity for all OZ plugins using OZLogger.",

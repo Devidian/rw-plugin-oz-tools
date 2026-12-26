@@ -71,6 +71,7 @@ class OZToolsRuntime extends Plugin {
     private ThreadDiagnostics threadDiagnostics;
     private PluginUpdateService pluginUpdateService;
     private PluginUpdateActions pluginUpdateActions;
+    private Runnable removeMapSetup = () -> {};
     private volatile GameConnectorService gameConnectorService;
     private static volatile PluginUpdateService activePluginUpdateService;
     private static volatile OZToolsRuntime activeTools;
@@ -256,6 +257,24 @@ class OZToolsRuntime extends Plugin {
                 () -> executeDelayed(5, this::reloadPluginsAfterClosingWindows));
         activePluginUpdateService = pluginUpdateService;
         activeTools = this;
+        removeMapSetup = de.omegazirkel.risingworld.tools.bridge.MapSetupBridge.register("tools",
+                () -> java.util.Map.of("version", getDescription("version"),
+                        "routes", Boolean.toString(s.webAllowRoutes),
+                        "connector", Boolean.toString(s.webUseWebsockets),
+                        "serverRoutes", Boolean.toString(gameConnectorService != null && gameConnectorService.pluginRoutesConfigured()),
+                        "offer", gameConnectorService == null ? "" : gameConnectorService.mapOffer(),
+                        "status", gameConnectorService == null ? "offline" : gameConnectorService.mapStatus()),
+                (player, action) -> {
+                    if (!player.isAdmin()) return false;
+                    Path path = s.enableMapAccess(action);
+                    if (path == null) return false;
+                    onSettingsChanged(path);
+                    return switch (action) {
+                        case ROUTES -> s.webAllowRoutes;
+                        case CONNECTOR -> s.webUseWebsockets;
+                        default -> false;
+                    };
+                });
         gameConnectorService = new GameConnectorService((OZTools) this, s, serverThreadDispatcher);
         rebindGameConnectorFeatures();
         gameConnectorService.start();
@@ -353,6 +372,7 @@ class OZToolsRuntime extends Plugin {
         de.omegazirkel.risingworld.tools.bridge.AdvancedChatBridge.clear();
         de.omegazirkel.risingworld.tools.bridge.MapLayers.clear();
         de.omegazirkel.risingworld.tools.bridge.MapDataBridge.clear();
+        removeMapSetup.run();
         activeTools = null;
         if (serverThreadDispatcher != null) {
             serverThreadDispatcher.close();

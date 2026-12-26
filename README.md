@@ -1,5 +1,7 @@
 # OZTools (Tools for other plugins)
 
+[Local map setup / Karteneinrichtung](https://github.com/Devidian/rw-plugin-oz-renderer/blob/main/SETUP.md)
+
 [Map layer API](docs/map-layers.md) supports optional viewer-specific map providers without a dependency on OZ Map.
 Admins can enable individual registered map layers in each provider plugin’s settings. All layers are available by default subject to player access.
 Requires Rising World 0.9.4.5. Batch updates verify and install Tools first. If that fails, the remaining plugins stay untouched. The installer remembers its catalog across restarts and lists Inventory Utils. Color selection, button styling and area boundaries have been corrected.
