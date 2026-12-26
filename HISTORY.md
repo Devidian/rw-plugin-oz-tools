@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+## [0.45.0] - 2026-12-26
+
+- Add optional Wallet currency selection and resolution, and a flush table header option.
+
 ## [0.44.0] - 2026-12-26
 
 - Add scoped map setup and read-only worker tile contracts.

@@ -13,6 +13,7 @@ public class TableScrollView extends OZUIElement {
     private static final float HEADER_HEIGHT = 36;
 
     private OZUIElement headerContainer;
+    private TableHeaderRow headerRow;
     private UIScrollView scrollView;
     private OZUIElement content;
 
@@ -36,7 +37,7 @@ public class TableScrollView extends OZUIElement {
         headerContainer.style.height.set(HEADER_HEIGHT, Unit.Pixel);
         headerContainer.setPivot(Pivot.UpperLeft);
 
-        TableHeaderRow headerRow = new TableHeaderRow(headers, widths);
+        headerRow = new TableHeaderRow(headers, widths);
         headerRow.setPivot(Pivot.UpperLeft);
         headerContainer.addChild(headerRow);
 
@@ -59,6 +60,18 @@ public class TableScrollView extends OZUIElement {
         scrollView.addChild(content);
         this.addChild(scrollView);
         scrollView.getHorizontalPageSize();
+    }
+
+    /** Extend the header background to the viewport edge while keeping its columns aligned with the scroll content. */
+    public void setFlushHeader() {
+        headerContainer.setPosition(0, 0, false);
+        headerContainer.style.width.set(100, Unit.Percent);
+        headerRow.style.width.set(99, Unit.Percent);
+        headerRow.setBackgroundColor(0, 0, 0, 0);
+        headerRow.setBorder(0);
+        headerContainer.setBackgroundColor(de.omegazirkel.risingworld.tools.ui.theme.UITheme.color("table.headerBackground", 0x262626FF));
+        headerContainer.setBorder(1);
+        headerContainer.setBorderColor(de.omegazirkel.risingworld.tools.ui.theme.UITheme.color("table.headerBorder", 0xFFFFFF3F));
     }
 
     public void addRow(TableRow row) {

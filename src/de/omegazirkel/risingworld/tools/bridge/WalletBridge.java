@@ -25,6 +25,33 @@ public class WalletBridge {
         return value instanceof String text && !text.isBlank() ? text.trim() : "";
     }
 
+    public String migrationCurrencyIdentifier() {
+        Object value = call("migrationCurrencyIdentifier");
+        return value instanceof String code && !code.isBlank() ? code : null;
+    }
+
+    /** Null or blank selects the current default. A null result must stop the operation. */
+    public String resolveCurrency(String code) {
+        Plugin provider = wallet();
+        if (provider == null) return null;
+        try {
+            Object value = provider.getClass().getMethod("resolveCurrency", String.class).invoke(provider, code);
+            return value instanceof String text && !text.isBlank() ? text : null;
+        } catch (NoSuchMethodException legacy) {
+            String requested = code == null || code.isBlank() ? defaultCurrencyIdentifier() : code.trim();
+            return currencyIdentifiers().stream().filter(requested::equalsIgnoreCase).findFirst().orElse(null);
+        } catch (ReflectiveOperationException ex) {
+            return null;
+        }
+    }
+
+    public boolean selectCurrency(net.risingworld.api.objects.Player player, String current, boolean allowDefault,
+            java.util.function.Consumer<String> selected, Runnable cancelled) {
+        return Boolean.TRUE.equals(call("selectCurrency", new Class<?>[] { net.risingworld.api.objects.Player.class,
+                String.class, boolean.class, java.util.function.Consumer.class, Runnable.class },
+                player, current, allowDefault, selected, cancelled));
+    }
+
     /** Returns the Wallet administrator-selected system-account audit language. */
     public String walletAuditLanguage() {
         Object value = call("walletAuditLanguage");

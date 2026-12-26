@@ -756,3 +756,7 @@ empty default support clearing the color.
 
 OZ Map Renderer consumes the active world's native sources through
 [MapDataBridge](docs/map-data-bridge.md). Admin Utils supplies the provider.
+
+### Wallet currency selection
+
+Use `WalletBridge.selectCurrency(player, current, allowDefault, selected, cancelled)`. A false result means no overlay opened. Only the selection callback changes the assignment. An empty selection means dynamic default. Resolve once with `resolveCurrency` before agreeing a price. Stop on null and persist the returned code for settlement and refunds. The Wallet provider protects resolved identifiers against reuse. `migrationCurrencyIdentifier()` is reserved for binding previously blank obligations. `TableScrollView.setFlushHeader()` extends the header background to the right edge.

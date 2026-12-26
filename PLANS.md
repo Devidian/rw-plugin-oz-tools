@@ -1,5 +1,6 @@
 # PLANS.md
 
+- [ ] Verify WalletBridge currency selection and the opt-in flush table header in game.
 - [ ] Add scoped map setup and read-only worker tile contracts. Verify Development reload, privacy and migration before release.
 
 - [x] Per-provider layer switches in plugin administration. Accepted on Development.
