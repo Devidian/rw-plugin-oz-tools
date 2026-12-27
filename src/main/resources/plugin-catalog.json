@@ -142,6 +142,13 @@
       "directory": "Musik",
       "archive": "Musik.zip",
       "jar": "Musik.jar"
+    },
+    {
+      "name": "Feuerwerk",
+      "repository": "Suf-Blafos/rw-plugin-feuerwerk",
+      "directory": "Feuerwerk",
+      "archive": "Feuerwerk.zip",
+      "jar": "Feuerwerk.jar"
     }
   ]
 }
