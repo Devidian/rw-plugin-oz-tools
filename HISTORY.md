@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- WalletBridge.commerceBalances forwards the viewer, overlay panel, relevant currency codes and optional account to Wallet. It returns no view when the provider is unavailable.
+
 ## [0.45.0] - 2026-12-26
 
 - Add optional Wallet currency selection and resolution, and a flush table header option.

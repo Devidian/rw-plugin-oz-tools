@@ -45,3 +45,5 @@ The [native access facade](../../src/de/omegazirkel/risingworld/OZToolsNativeWeb
 [GameConnectorService](../../src/de/omegazirkel/risingworld/tools/GameConnectorService.java) requires explicit nativeMapVersion 1 negotiation. Separate setup actions enable global routes or sockets after administrator confirmation.
 
 [WalletBridge](../../src/de/omegazirkel/risingworld/tools/bridge/WalletBridge.java) delegates currency selection, resolution and migration lookup to Wallet. [Missing-provider checks](../../src-test/de/omegazirkel/risingworld/tools/bridge/WalletBridgeTest.java) protect the optional boundary. [TableScrollView](../../src/de/omegazirkel/risingworld/tools/ui/table/TableScrollView.java) supports an opt-in flush header.
+
+WalletBridge.commerceBalances forwards the viewer, overlay panel, relevant currency codes and optional account to Wallet. It returns no view when the provider is unavailable.

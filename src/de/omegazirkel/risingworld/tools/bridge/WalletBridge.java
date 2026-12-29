@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Locale;
 
 import net.risingworld.api.Plugin;
+import net.risingworld.api.objects.Player;
+import net.risingworld.api.ui.UIElement;
 
 /** Optional, reflection-only bridge to OZ - Wallet. */
 public class WalletBridge {
@@ -14,6 +16,13 @@ public class WalletBridge {
 
     public WalletBridge(Plugin owner) {
         this.owner = owner;
+    }
+
+    /** Wallet owns both account views. Null means the provider lacks the UI contract. */
+    public UIElement commerceBalances(Player viewer, UIElement panel, List<String> codes, String accountId, String heading) {
+        Object result = call("commerceBalances", new Class<?>[] { Player.class, UIElement.class, List.class, String.class, String.class },
+                viewer, panel, codes, accountId, heading);
+        return result instanceof UIElement view ? view : null;
     }
 
     public boolean isAvailable() {

@@ -1,5 +1,7 @@
 # OZTools (Tools for other plugins)
 
+WalletBridge.commerceBalances forwards the viewer, overlay panel, relevant currency codes and optional account to Wallet. It returns no view when the provider is unavailable.
+
 [Local map setup / Karteneinrichtung](https://github.com/Devidian/rw-plugin-oz-renderer/blob/main/SETUP.md)
 
 [Map layer API](docs/map-layers.md) supports optional viewer-specific map providers without a dependency on OZ Map.

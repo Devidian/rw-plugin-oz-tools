@@ -10,6 +10,7 @@ public class WalletBridgeTest {
         assertNull(bridge.resolveCurrency(""));
         assertNull(bridge.resolveCurrency("UNKNOWN"));
         assertNull(bridge.migrationCurrencyIdentifier());
+        assertNull(bridge.commerceBalances(null, null, java.util.List.of("RWC"), null, null));
         assertTrue(bridge.listCurrencies().isEmpty());
         assertFalse(bridge.selectCurrency(null, "RWC", true, ignored -> fail(), () -> fail()));
     }
