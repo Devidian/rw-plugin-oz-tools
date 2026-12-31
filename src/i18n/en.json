@@ -2,6 +2,28 @@
   "tc.mapLayers.title": "Registered map layers",
   "tc.mapLayers.description": "Enabled layers are available to eligible players on the world map.",
   "tc": {
+    "positioning": {
+      "title": "Position NPC",
+      "close": "×",
+      "xyz": "Position XYZ",
+      "xyzw": "Rotation XYZW",
+      "move": "Move step (0.001–100)",
+      "turn": "Angle (0.001–360°)",
+      "left": "Rotate left",
+      "right": "Rotate right",
+      "copy": "Use my position & rotation",
+      "reset": "Reset position",
+      "save": "Save",
+      "cancel": "Cancel",
+      "invalid": "Invalid step size",
+      "failed": "Save failed. Please retry.",
+      "axis0": "X−",
+      "axis1": "X+",
+      "axis2": "Y−",
+      "axis3": "Y+",
+      "axis4": "Z−",
+      "axis5": "Z+"
+    },
     "itemInspector": {
       "title": "Item Inspector",
       "drop": "Drop item here",

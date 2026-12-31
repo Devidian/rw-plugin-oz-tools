@@ -369,6 +369,7 @@ class OZToolsRuntime extends Plugin {
      */
     @Override
     public void onDisable() {
+        de.omegazirkel.risingworld.tools.ui.NpcPositioningOverlay.cancelAll();
         de.omegazirkel.risingworld.tools.bridge.AdvancedChatBridge.clear();
         de.omegazirkel.risingworld.tools.bridge.MapLayers.clear();
         de.omegazirkel.risingworld.tools.bridge.MapDataBridge.clear();
@@ -480,6 +481,7 @@ class OZToolsRuntime extends Plugin {
     }
 
     public void onPlayerDisconnect(PlayerDisconnectEvent event) {
+        de.omegazirkel.risingworld.tools.ui.NpcPositioningOverlay.cancel(event.getPlayer());
         ItemInspectorPanel.clear(event.getPlayer());
         InventorySidebar.clear(event.getPlayer());
         SharedIndicatorManager.hide(event.getPlayer());
@@ -503,6 +505,7 @@ class OZToolsRuntime extends Plugin {
     }
 
     public void onPlayerUITextFieldChange(PlayerUITextFieldChangeEvent event) {
+        de.omegazirkel.risingworld.tools.ui.NpcPositioningOverlay.fieldChanged(event);
         AdminPluginSettingsPanel.handleTextFieldChange(event);
         ToolsPlayerPluginSettingsPanel.handleTextFieldChange(event);
     }

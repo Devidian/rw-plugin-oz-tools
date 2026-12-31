@@ -2,6 +2,28 @@
   "tc.mapLayers.title": "Registrierte Karten-Ebenen",
   "tc.mapLayers.description": "Aktivierte Ebenen stehen berechtigten Spielern in der Weltkarte zur Auswahl.",
   "tc": {
+    "positioning": {
+      "title": "NPC positionieren",
+      "close": "×",
+      "xyz": "Position XYZ",
+      "xyzw": "Drehung XYZW",
+      "move": "Schrittweite (0,001–100)",
+      "turn": "Winkel (0,001–360°)",
+      "left": "Links drehen",
+      "right": "Rechts drehen",
+      "copy": "Meine Position & Drehung übernehmen",
+      "reset": "Position zurücksetzen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "invalid": "Ungültige Schrittweite",
+      "failed": "Speichern fehlgeschlagen. Erneut versuchen.",
+      "axis0": "X−",
+      "axis1": "X+",
+      "axis2": "Y−",
+      "axis3": "Y+",
+      "axis4": "Z−",
+      "axis5": "Z+"
+    },
     "itemInspector": {
       "title": "Gegenstandsinspektor",
       "drop": "Gegenstand hier ablegen",

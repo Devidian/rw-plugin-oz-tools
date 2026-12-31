@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- NpcPositioningOverlay provides world-axis NPC positioning with per-player movement and rotation steps, exclusive editing, reset and cancellation. The owning plugin authorizes edits and commits the final transform.
+
 ## [0.46.0] - 2026-12-31
 
 - WalletBridge.commerceBalances forwards the viewer, overlay panel, relevant currency codes and optional account to Wallet. It returns no view when the provider is unavailable.

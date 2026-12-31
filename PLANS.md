@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [x] User accepted the positioning interface.
+- [x] User accepted cursor release after closing the editor.
 - [ ] Verify commerce balances with zero and large amounts, mirrored wrapping and live updates in game.
 
 - [x] Support bounded document requests without changing ordinary connector limits.

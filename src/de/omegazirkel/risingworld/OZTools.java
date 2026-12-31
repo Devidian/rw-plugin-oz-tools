@@ -96,6 +96,10 @@ public final class OZTools extends OZToolsRuntime implements Listener, FileChang
     public void onPlayerConnect(PlayerConnectEvent event) { super.onPlayerConnect(event); }
     @Override @EventMethod
     public void onPlayerDisconnect(PlayerDisconnectEvent event) { super.onPlayerDisconnect(event); }
+    @EventMethod
+    public void onPositioningKey(net.risingworld.api.events.player.PlayerKeyEvent event) {
+        de.omegazirkel.risingworld.tools.ui.NpcPositioningOverlay.keyPressed(event);
+    }
     @Override @EventMethod
     public void onPlayerToggleInventory(PlayerToggleInventoryEvent event) { super.onPlayerToggleInventory(event); }
     @Override @EventMethod

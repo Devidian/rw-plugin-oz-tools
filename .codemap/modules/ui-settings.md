@@ -29,3 +29,4 @@ Reusable overlays, player settings and privacy UI. Shared settings and UI contra
 See the [repository index](../README.md) for lifecycle, build and cross-repository dependencies.
 
 The COLOR editor uses the native player picker and an explicit save. Only hexadecimal RGB values and optional empty defaults are accepted.
+- [NpcPositioningOverlay](../../src/de/omegazirkel/risingworld/tools/ui/NpcPositioningOverlay.java) provides exclusive preview and rollback, world-axis movement and shared per-player steps. Consumers authorize the selected NPC and save its transform.
