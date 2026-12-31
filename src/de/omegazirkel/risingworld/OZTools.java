@@ -71,6 +71,10 @@ public final class OZTools extends OZToolsRuntime implements Listener, FileChang
     public static AutoCloseable registerGameConnectorRequest(String feature, Function<JsonObject, JsonObject> handler) {
         return OZToolsRuntime.registerGameConnectorRequest(feature, handler);
     }
+
+    public static AutoCloseable registerGameConnectorDocumentRequest(String feature, Function<JsonObject, JsonObject> handler) {
+        return OZToolsRuntime.registerGameConnectorDocumentRequest(feature, handler);
+    }
     public static boolean isGameConnectorFeatureReady(String feature) {
         return OZToolsRuntime.isGameConnectorFeatureReady(feature);
     }

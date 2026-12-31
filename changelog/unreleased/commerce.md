@@ -1,1 +1,0 @@
-- WalletBridge.commerceBalances forwards the viewer, overlay panel, relevant currency codes and optional account to Wallet. It returns no view when the provider is unavailable.

@@ -71,7 +71,7 @@ public final class GameConnectorService implements WebSocketHandler {
         this.webExposure = pluginWebExposureEnabled(plugin.getPath());
         this.settings = settings;
         this.dispatcher = dispatcher;
-        this.requests = new GameConnectorRequests(dispatcher);
+        this.requests = new GameConnectorRequests(dispatcher, task -> endpoint.executeDocumentResponse(task));
         registerRequest(GameDefinitionExport.FEATURE, new GameDefinitionExport()::handle);
         this.credentialFile = Path.of(plugin.getPath()).resolve("web.connector.credential");
         this.credentialKeyFile = credentialFile.resolveSibling("web.connector.key");
@@ -151,11 +151,15 @@ public final class GameConnectorService implements WebSocketHandler {
     }
 
     @Override public void onTextMessage(String text) {
-        if (text.length() > GameConnectorRequests.MAX_REQUEST_BYTES
-                || text.getBytes(StandardCharsets.UTF_8).length > GameConnectorRequests.MAX_REQUEST_BYTES) return;
+        if (text.length() > GameConnectorRequests.DOCUMENT_BYTES) return;
+        int bytes = text.getBytes(StandardCharsets.UTF_8).length;
+        if (bytes > GameConnectorRequests.DOCUMENT_BYTES
+                || (bytes > GameConnectorRequests.MAX_REQUEST_BYTES && !authenticated)) return;
         try {
             JsonObject message = JsonParser.parseString(text).getAsJsonObject();
             String type = message.has("type") ? message.get("type").getAsString() : "";
+            if (bytes > GameConnectorRequests.MAX_REQUEST_BYTES
+                    && (!"connector.request".equals(type) || !requests.acceptsDocument(message))) return;
             if ("connector.nativeMap.status".equals(type) && isFeatureReady("nativeMap")
                     && message.get("schemaVersion").getAsInt() == 1) {
                 String status = message.get("status").getAsString();
@@ -304,7 +308,16 @@ public final class GameConnectorService implements WebSocketHandler {
 
     public AutoCloseable registerRequest(String feature, Function<JsonObject, JsonObject> handler) {
         validateFeatureName(feature);
-        requests.register(feature, handler);
+        return registerRequest(feature, handler, false);
+    }
+
+    public AutoCloseable registerDocumentRequest(String feature, Function<JsonObject, JsonObject> handler) {
+        validateFeatureName(feature);
+        return registerRequest(feature, handler, true);
+    }
+
+    private AutoCloseable registerRequest(String feature, Function<JsonObject, JsonObject> handler, boolean document) {
+        requests.register(feature, handler, document);
         AutoCloseable declaration = registerFeature(feature);
         return () -> {
             requests.unregister(feature, handler);

@@ -2,6 +2,7 @@
 
 - [ ] Verify commerce balances with zero and large amounts, mirrored wrapping and live updates in game.
 
+- [x] Support bounded document requests without changing ordinary connector limits.
 - [ ] Verify WalletBridge currency selection and the opt-in flush table header in game.
 - [ ] Add scoped map setup and read-only worker tile contracts. Verify Development reload, privacy and migration before release.
 

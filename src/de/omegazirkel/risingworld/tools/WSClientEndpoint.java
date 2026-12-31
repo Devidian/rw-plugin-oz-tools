@@ -211,6 +211,11 @@ public class WSClientEndpoint {
 		ensureConnected();
 	}
 
+	/** Serialize connector documents on the connection worker, after server-thread collection. */
+	void executeDocumentResponse(Runnable task) {
+		scheduler.execute(task);
+	}
+
 	public boolean send(String msg) {
 		if (!webSocketsAllowed()) return false;
 		ensureConnected(); // Ensure the connection logic is active

@@ -46,4 +46,6 @@ The [native access facade](../../src/de/omegazirkel/risingworld/OZToolsNativeWeb
 
 [WalletBridge](../../src/de/omegazirkel/risingworld/tools/bridge/WalletBridge.java) delegates currency selection, resolution and migration lookup to Wallet. [Missing-provider checks](../../src-test/de/omegazirkel/risingworld/tools/bridge/WalletBridgeTest.java) protect the optional boundary. [TableScrollView](../../src/de/omegazirkel/risingworld/tools/ui/table/TableScrollView.java) supports an opt-in flush header.
 
+Document transfers opt in via `OZTools.registerGameConnectorDocumentRequest`. Both peers must support the 4 MiB limit.
+
 WalletBridge.commerceBalances forwards the viewer, overlay panel, relevant currency codes and optional account to Wallet. It returns no view when the provider is unavailable.

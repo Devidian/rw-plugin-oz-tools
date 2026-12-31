@@ -20,6 +20,7 @@ the independent format version, and a SHA-256 fingerprint of the ordered
 identifier and localized-name data. A catalog request must match this metadata.
 Plugins can register their own versioned request handlers through
 `OZTools.registerGameConnectorRequest`. Handlers run on the game server thread.
+For file transfers, `OZTools.registerGameConnectorDocumentRequest` opts a handler into a 4 MiB UTF-8 frame limit in each direction. Regular handlers retain 128 KiB requests and 1 MiB responses. The peer must also support the larger frame.
 Close the returned registration when the feature is disabled or unloaded.
 
 External-data purpose owners may register a decision listener through `ExternalDataConsent.registerDecisionListener`; registration returns a closeable for plugin shutdown. Callbacks run after the versioned decision is stored and can refresh connected external snapshots.

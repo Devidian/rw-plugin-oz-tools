@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## [0.46.0] - 2026-12-31
+
 - WalletBridge.commerceBalances forwards the viewer, overlay panel, relevant currency codes and optional account to Wallet. It returns no view when the provider is unavailable.
+
+- Allow explicitly registered GameConnector document handlers to transfer up to 4 MiB.
 
 ## [0.45.0] - 2026-12-26
 

@@ -68,7 +68,43 @@ public class GameConnectorRequestsTest {
         assertFalse(response().has("data"));
     }
 
+    @Test public void documentLimitsRequireExplicitRegistrationAndExpireOnClose() {
+        JsonObject request = new JsonObject();
+        request.addProperty("feature", FEATURE);
+        assertFalse(requests.acceptsDocument(request));
+        Function<JsonObject, JsonObject> document = data -> {
+            data.addProperty("content", "x".repeat(1024 * 1024));
+            return data;
+        };
+        requests.register(FEATURE, document, true);
+        assertTrue(requests.acceptsDocument(request));
+        receive();
+        queued.removeFirst().run();
+        assertTrue(response().has("data"));
+        requests.unregister(FEATURE, document);
+        assertFalse(requests.acceptsDocument(request));
+    }
+
+    @Test public void keepsDocumentWorkBoundedUntilSerializationAndDropsDisconnectedResponses() {
+        List<Runnable> worker = new ArrayList<>();
+        var dispatch = new GameConnectorRequests(new ServerThreadDispatcher(() -> false, queued::add,
+                error -> { throw new AssertionError(error); }), worker::add);
+        dispatch.register(FEATURE, Function.identity(), true);
+        for (int i = 0; i < 16; i++) receive(dispatch);
+        queued.forEach(Runnable::run);
+        assertEquals(16, worker.size());
+        receive(dispatch);
+        assertEquals("busy", response().get("error").getAsString());
+        connected.set(false);
+        worker.forEach(Runnable::run);
+        assertEquals(1, responses.size());
+    }
+
     private void receive() {
+        receive(requests);
+    }
+
+    private void receive(GameConnectorRequests requests) {
         JsonObject request = new JsonObject();
         request.addProperty("requestId", ID);
         request.addProperty("feature", FEATURE);

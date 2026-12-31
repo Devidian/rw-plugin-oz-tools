@@ -609,6 +609,10 @@ class OZToolsRuntime extends Plugin {
         return addGameConnectorRegistration(runtime -> runtime.gameConnectorService.registerRequest(feature, handler));
     }
 
+    public static AutoCloseable registerGameConnectorDocumentRequest(String feature, Function<JsonObject, JsonObject> handler) {
+        return addGameConnectorRegistration(runtime -> runtime.gameConnectorService.registerDocumentRequest(feature, handler));
+    }
+
     private static AutoCloseable addGameConnectorRegistration(Function<OZToolsRuntime, AutoCloseable> register) {
         OZToolsRuntime runtime = activeTools;
         GameConnectorFeatureRegistration registration = new GameConnectorFeatureRegistration(register);
