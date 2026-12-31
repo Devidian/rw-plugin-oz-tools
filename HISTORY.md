@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- NpcPositioningOverlay provides world-axis NPC positioning with per-player movement and rotation steps, exclusive editing, reset and cancellation. The owning plugin authorizes edits and commits the final transform.
+## [0.47.0] - 2026-12-31
+
+Merchants and market criers now share a positioning editor. Preview each move and rotation, reset the NPC or save its new location. Your step sizes are remembered even if you cancel. Install OZ Tools first.
 
 ## [0.46.0] - 2026-12-31
 

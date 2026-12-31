@@ -1,2 +1,0 @@
-- NpcPositioningOverlay provides world-axis NPC positioning with per-player movement and rotation steps, exclusive editing, reset and cancellation. The owning plugin authorizes edits and commits the final transform.
-- Release the modal cursor when the NPC positioning editor closes.
